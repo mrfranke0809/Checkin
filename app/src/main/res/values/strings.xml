@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="empty_today">今天没有待办</string>
+    <string name="app_name">签到提醒</string>
+    <string name="empty_today">还没有任务，点右上角 ＋ 添加</string>
     <string name="add_task">新增任务</string>
-    <string name="app_name">Checkin</string>
 </resources>

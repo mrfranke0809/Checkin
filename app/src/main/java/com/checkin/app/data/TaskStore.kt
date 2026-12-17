@@ -3,7 +3,10 @@ package com.checkin.app.data
 import android.content.Context
 import com.checkin.app.model.CheckinTask
 import com.checkin.app.model.Frequency
-import com.checkin.app.model.GroupType
+import com.checkin.app.model.IconType
+import com.checkin.app.model.LaunchStrategy
+import com.checkin.app.model.RewardType
+import com.checkin.app.model.TimeMode
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -15,65 +18,102 @@ object TaskStore {
     fun load(ctx: Context): MutableList<CheckinTask> {
         val file = File(ctx.filesDir, FILE_NAME)
         if (!file.exists()) return mutableListOf()
-
         return try {
-            val root = JSONArray(file.readText())
-            val result = mutableListOf<CheckinTask>()
-            for (i in 0 until root.length()) {
-                val obj = root.optJSONObject(i) ?: continue
-                val name = obj.optString("name")
-                if (name.isBlank()) continue
-
-                val frequency = parseEnum(obj.optString("frequency"), Frequency.entries.toTypedArray()) { Frequency.DAILY }
-                val group = parseEnum(obj.optString("group"), GroupType.entries.toTypedArray()) { GroupType.OTHER }
-
-                result.add(
-                    CheckinTask(
-                        id = obj.optLong("id", System.currentTimeMillis()),
-                        name = name,
-                        note = obj.optString("note"),
-                        frequency = frequency,
-                        weekdays = parseIntSet(obj.optJSONArray("weekdays")),
-                        monthDays = parseIntSet(obj.optJSONArray("monthDays")),
-                        timeOfDay = obj.optString("timeOfDay", "09:00").ifBlank { "09:00" },
-                        group = group,
-                        customUrl = obj.optString("customUrl"),
-                        imagePath = obj.optString("imagePath"),
-                        doneDates = parseStringSet(obj.optJSONArray("doneDates"))
-                    )
-                )
-            }
-            result
+            parseArray(JSONArray(file.readText()))
         } catch (e: Exception) {
             mutableListOf()
         }
     }
 
     fun save(ctx: Context, tasks: List<CheckinTask>) {
-        val root = JSONArray()
-        for (task in tasks) {
-            val obj = JSONObject()
-            obj.put("id", task.id)
-            obj.put("name", task.name)
-            obj.put("note", task.note)
-            obj.put("frequency", task.frequency.name)
-            obj.put("weekdays", intSetToArray(task.weekdays))
-            obj.put("monthDays", intSetToArray(task.monthDays))
-            obj.put("timeOfDay", task.timeOfDay)
-            obj.put("group", task.group.name)
-            obj.put("customUrl", task.customUrl)
-            obj.put("imagePath", task.imagePath)
-            obj.put("doneDates", stringSetToArray(task.doneDates))
-            root.put(obj)
-        }
-        File(ctx.filesDir, FILE_NAME).writeText(root.toString())
+        File(ctx.filesDir, FILE_NAME).writeText(toJson(tasks).toString())
     }
 
-    private inline fun <reified T : Enum<T>> parseEnum(
-        value: String,
-        values: Array<T>,
-        fallback: () -> T
-    ): T = values.firstOrNull { it.name == value } ?: fallback()
+    fun toJson(tasks: List<CheckinTask>): JSONArray {
+        val root = JSONArray()
+        for (task in tasks) root.put(toObject(task))
+        return root
+    }
+
+    fun parseArray(root: JSONArray): MutableList<CheckinTask> {
+        val result = mutableListOf<CheckinTask>()
+        for (i in 0 until root.length()) {
+            val obj = root.optJSONObject(i) ?: continue
+            val name = obj.optString("name")
+            if (name.isBlank()) continue
+            result.add(fromObject(obj, name))
+        }
+        return result
+    }
+
+    private fun fromObject(obj: JSONObject, name: String): CheckinTask {
+        // 兼容旧版本字段：group / customUrl / timeOfDay
+        val frequency = enumOf(obj.optString("frequency"), Frequency.values(), Frequency.DAILY)
+        val reward = enumOf(obj.optString("reward"), RewardType.values(), RewardType.CASH)
+        val strategy = enumOf(obj.optString("strategy"), LaunchStrategy.values(), LaunchStrategy.DEEPLINK_FIRST)
+        val iconType = enumOf(obj.optString("iconType"), IconType.values(), IconType.PRESET)
+        val timeMode = enumOf(obj.optString("timeMode"), TimeMode.values(), TimeMode.FREE)
+        val legacyGroup = obj.optString("group")
+        val platform = obj.optString("platform").ifBlank {
+            when (legacyGroup) {
+                "ALIPAY" -> "支付宝"
+                "TAOBAO" -> "淘宝"
+                else -> ""
+            }
+        }
+        val link = obj.optString("link").ifBlank { obj.optString("customUrl") }
+        val legacyIconVal = when (legacyGroup) {
+            "ALIPAY" -> "支付宝"
+            "TAOBAO" -> "淘宝"
+            else -> "淘宝"
+        }
+        return CheckinTask(
+            id = obj.optLong("id", System.currentTimeMillis()),
+            name = name,
+            platform = platform,
+            iconType = iconType,
+            iconVal = obj.optString("iconVal").ifBlank { legacyIconVal },
+            imagePath = obj.optString("imagePath"),
+            reward = reward,
+            frequency = frequency,
+            weekdays = parseIntSet(obj.optJSONArray("weekdays").orEmpty(obj.optJSONArray("weekDay"))),
+            monthDays = parseIntSet(obj.optJSONArray("monthDays")),
+            timeMode = timeMode,
+            timeOfDay = obj.optString("timeOfDay", "09:00").ifBlank { "09:00" },
+            strategy = strategy,
+            link = link,
+            backupUrl = obj.optString("backupUrl").ifBlank { obj.optString("h5") },
+            packageName = obj.optString("packageName").ifBlank { obj.optString("pkg") },
+            note = obj.optString("note"),
+            doneDates = parseStringSet(obj.optJSONArray("doneDates"))
+        )
+    }
+
+    private fun toObject(task: CheckinTask): JSONObject = JSONObject().apply {
+        put("id", task.id)
+        put("name", task.name)
+        put("platform", task.platform)
+        put("iconType", task.iconType.name)
+        put("iconVal", task.iconVal)
+        put("imagePath", task.imagePath)
+        put("reward", task.reward.name)
+        put("frequency", task.frequency.name)
+        put("weekdays", intSetToArray(task.weekdays))
+        put("monthDays", intSetToArray(task.monthDays))
+        put("timeMode", task.timeMode.name)
+        put("timeOfDay", task.timeOfDay)
+        put("strategy", task.strategy.name)
+        put("link", task.link)
+        put("backupUrl", task.backupUrl)
+        put("packageName", task.packageName)
+        put("note", task.note)
+        put("doneDates", stringSetToArray(task.doneDates))
+    }
+
+    private fun JSONArray?.orEmpty(fallback: JSONArray?): JSONArray? = this ?: fallback
+
+    private inline fun <reified T : Enum<T>> enumOf(value: String, values: Array<T>, fallback: T): T =
+        values.firstOrNull { it.name == value } ?: fallback
 
     private fun parseIntSet(array: JSONArray?): Set<Int> {
         val result = mutableSetOf<Int>()

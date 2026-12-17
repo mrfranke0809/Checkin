@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>签到提醒 · 最终界面预览（待确认）</title>
+<style>
+:root{
+  --red:#F44336; --green:#4CAF50; --blue:#3B82F6; --orange:#FF6A3C;
+  --ink:#1f2937; --gray:#9ca3af; --line:#eceef1; --bg:#f4f6f9; --card:#fff;
+  --chip-off:#F2F3F5; --chip-on:#FF6A3C;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#e9edf2;color:var(--ink)}
+.topbar{background:#fff;padding:18px 24px;border-bottom:1px solid var(--line)}
+.topbar h1{margin:0;font-size:19px}
+.topbar p{margin:6px 0 0;font-size:13px;color:#6b7280}
+.legend{max-width:1180px;margin:16px auto 0;padding:0 20px;display:flex;gap:20px;flex-wrap:wrap;font-size:13px;color:#4b5563}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:16px;height:16px;border-radius:4px;display:inline-block}
+.stage{max-width:1240px;margin:18px auto 60px;padding:0 20px;display:flex;gap:26px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+.phone{width:360px;background:var(--bg);border-radius:32px;border:9px solid #14161a;box-shadow:0 24px 50px rgba(0,0,0,.25);overflow:hidden;flex:none}
+.cap{text-align:center;font-size:14px;font-weight:700;color:#374151;margin-bottom:10px}
+.screen{height:720px;overflow-y:auto;position:relative}
+/* navbar */
+.navbar{height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:var(--bg)}
+.navbar .title{font-size:20px;font-weight:800}
+.navbar .acts{display:flex;gap:6px;align-items:center}
+.iconbtn{width:38px;height:38px;border-radius:50%;background:none;border:none;font-size:21px;color:#374151;display:flex;align-items:center;justify-content:center}
+.iconbtn.add{background:var(--red);color:#fff;box-shadow:0 4px 10px rgba(244,67,54,.35);font-size:25px;font-weight:700}
+/* progress */
+.progress{margin:4px 14px 12px;background:linear-gradient(135deg,#7db4ff,#5b8dff);border-radius:18px;padding:16px 18px;color:#fff;display:flex;align-items:center;justify-content:space-between;box-shadow:0 10px 22px rgba(91,141,255,.28)}
+.progress .t1{font-size:13px;opacity:.9}
+.progress .t2{font-size:26px;font-weight:800;margin-top:2px}
+.progress .t2 small{font-size:13px;font-weight:500;opacity:.85;margin-left:4px}
+.progress .r{text-align:center;font-size:12px;opacity:.95}
+.ring{width:50px;height:50px;border-radius:50%;margin:6px auto 0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;background:conic-gradient(#fff 0turn,rgba(255,255,255,.3) 0turn);border:6px solid rgba(255,255,255,.3)}
+/* groupbar */
+.groupbar{display:flex;gap:8px;padding:0 14px 10px;overflow-x:auto}
+.seg{flex:1;min-width:62px;text-align:center;font-size:13px;padding:7px 0;border-radius:20px;background:#fff;color:var(--seg_text);border:1px solid var(--line);white-space:nowrap}
+.seg.active{background:var(--red);color:#fff;border-color:var(--red);font-weight:600}
+/* ghead */
+.ghead{padding:8px 16px 6px;font-size:13px;color:#6b7280;font-weight:600;display:flex;align-items:center;justify-content:space-between}
+.ghead .grp{display:flex;align-items:center;gap:7px}
+.ghead .dot{width:8px;height:8px;border-radius:50%;background:var(--blue)}
+.ghead .prog{font-weight:700;color:#9aa3af}
+.ghead .prog.done{color:var(--green)}
+/* card */
+.list{padding:0 12px}
+.card{background:#fff;border-radius:14px;margin-bottom:9px;box-shadow:0 2px 8px rgba(20,30,50,.05)}
+.card.undone{min-height:72px;display:flex;align-items:center;padding:11px 14px;gap:12px}
+.card.done{min-height:50px;display:flex;align-items:center;padding:8px 14px;gap:10px;opacity:.72}
+.ic{width:40px;height:40px;border-radius:11px;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:700}
+.card.done .ic{width:28px;height:28px;font-size:12px;border-radius:8px}
+.info{flex:1;min-width:0}
+.nm{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{font-size:12px;color:var(--gray);margin-top:3px}
+.btn{border:none;border-radius:10px;padding:8px 15px;font-size:14px;font-weight:600;color:#fff;flex:none}
+.btn.todo{background:var(--red)}
+.btn.done{background:var(--green)}
+.stamp{flex:none;color:var(--green);font-size:14px;font-weight:700}
+/* form */
+.form{padding:6px 16px 90px}
+.flabel{font-size:13px;color:#6b7280;margin:14px 0 6px;font-weight:600}
+.finput{width:100%;border:1px solid var(--line);background:#fff;border-radius:11px;padding:11px 13px;font-size:15px;color:var(--ink)}
+textarea.finput{resize:none;min-height:56px}
+.chipbar{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:7px 14px;border-radius:18px;border:1px solid var(--line);background:#fff;font-size:13px;color:var(--seg_text)}
+.chip.on{background:var(--red);color:#fff;border-color:var(--red);font-weight:600}
+.iconpick{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.ipp{aspect-ratio:1;border-radius:11px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700;border:2px solid transparent}
+.ipp.on{border-color:#111;box-shadow:0 0 0 2px #fff inset}
+.upload{margin-top:10px;text-align:center;padding:11px;border:1px dashed #c3ccd6;border-radius:11px;color:#6b7280;font-size:14px}
+.savebar{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px}
+.savebar button{width:100%;border:none;background:var(--red);color:#fff;font-size:16px;font-weight:700;padding:12px;border-radius:12px}
+/* 星期胶囊 & 日期格子：截图规格 */
+.daybar{display:flex;gap:6px;margin:4px 0 2px}
+.dc{flex:1;text-align:center;padding:9px 0;border-radius:10px;background:var(--chip-off);color:var(--chip-gray-text);font-size:13px;font-weight:600;border:1.5px solid transparent;transition:transform .15s ease,background .15s ease;position:relative}
+.dc.on{background:var(--chip-on);color:#fff;font-weight:700;border-color:var(--chip-on);box-shadow:0 4px 10px rgba(255,106,60,.35)}
+.dc:active{transform:scale(.9)}
+.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:4px 0 2px}
+.mc{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--chip-off);color:var(--chip-gray-text);font-size:13px;font-weight:600;border:1.5px solid transparent;transition:transform .15s ease,background .15s ease;position:relative}
+.mc.on{background:var(--chip-on);color:#fff;font-weight:700;border-color:var(--chip-on);box-shadow:0 4px 10px rgba(255,106,60,.35)}
+.mc:active{transform:scale(.9)}
+/* 今天那一格：主色描边 + 底部小圆点 */
+.mc.today{border-color:var(--chip-on);border-width:2px}
+.mc.today::after{content:'';position:absolute;bottom:4px;width:5px;height:5px;border-radius:50%;background:var(--chip-on)}
+.mc.today.on::after{background:#fff}
+.time-opt{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:12px;background:#f1f3f6;margin-top:7px;font-size:14px;color:#374151}
+.time-opt.on .radio{border-color:var(--orange)}
+.radio{width:17px;height:17px;border-radius:50%;border:2px solid #c2c8d0;flex:none}
+.time-opt.on .radio{background:radial-gradient(circle,var(--orange) 0 4px,transparent 5px)}
+.tshow{margin-left:auto;font-weight:700;color:var(--orange)}
+/* setting */
+.setgroup{margin:12px 16px 0;background:#fff;border-radius:14px;overflow:hidden}
+.srow{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);font-size:15px}
+.srow:last-child{border-bottom:none}
+.srow .val,.srow .arrow{color:var(--gray);font-size:14px}
+/* note */
+.note{max-width:1180px;margin:0 auto 50px;padding:18px 22px;background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.note h3{margin:0 0 10px;font-size:16px}
+.note ul{margin:0;padding-left:20px;font-size:13px;line-height:1.9;color:#4b5563}
+code{background:#f1f3f6;padding:1px 6px;border-radius:5px;font-size:12px}
+@media(max-width:820px){.stage{gap:18px}.phone{width:340px}}
+
+.xmlsec{max-width:1180px;margin:0 auto 60px;padding:0 20px}
+.xmlsec>h2{font-size:18px;margin:6px 0 4px;color:#1f2937}
+.xmlsec>p.desc{font-size:13px;color:#6b7280;margin:0 0 18px}
+.xcard{background:#0f1420;border-radius:12px;margin-bottom:18px;overflow:hidden}
+.xcard h3{margin:0;padding:11px 16px;font:13px/1.4 Consolas,monospace;background:#1b2438;color:#7db4ff;border-bottom:1px solid #263049}
+.xcard h3 small{color:#8ea0bd;font-weight:400;margin-left:8px}
+.xcard pre{margin:0;padding:14px 16px;overflow-x:auto;font:12px/1.6 Consolas,"SFMono-Regular",monospace;color:#c9d4e3}
+.x-t{color:#7ee0c0}.x-a{color:#e5c07b}.x-v{color:#ce9178}.x-c{color:#6a7a94;font-style:italic}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h1>签到提醒 · 最终界面预览</h1>
+  <p>按你给的交互原型 + 截图里的「星期胶囊 &amp; 日期格子」规格实现。确认后我就照这个落地 Android 代码。</p>
+</div>
+<div class="legend">
+  <span><i class="sw" style="background:#F44336"></i>主按钮/强调红</span>
+  <span><i class="sw" style="background:linear-gradient(135deg,#7db4ff,#5b8dff)"></i>进度卡蓝</span>
+  <span><i class="sw" style="background:#F2F3F5;border:1px solid #ccc"></i>格子未选中</span>
+  <span><i class="sw" style="background:#FF6A3C"></i>格子选中（你指定的橙）</span>
+</div>
+
+<div class="stage">
+
+  <!-- 首页 -->
+  <div>
+    <div class="cap">① 首页</div>
+    <div class="phone"><div class="screen">
+      <div class="navbar"><div class="title">签到提醒</div><div class="acts"><div class="iconbtn">⚙</div><div class="iconbtn add">＋</div></div></div>
+      <div class="progress">
+        <div><div class="t1">今日 12/18</div><div class="t2">2<small>项待签到</small></div></div>
+        <div class="r">今日进度<div class="ring" style="background:conic-gradient(#fff 0.67turn,rgba(255,255,255,.3) 0turn)">67%</div></div>
+      </div>
+      <div class="groupbar"><div class="seg">不分组</div><div class="seg active">平台</div><div class="seg">频率</div><div class="seg">状态</div></div>
+      <div class="ghead"><div class="grp"><span class="dot"></span>平台 · 淘宝 (2)</div><div class="prog">1/2</div></div>
+      <div class="list">
+        <div class="card undone">
+          <div class="ic" style="background:#FF5000">淘</div>
+          <div class="info"><div class="nm">淘宝红包签到</div><div class="meta">每天 · 现金</div></div>
+          <button class="btn todo">去签到</button>
+        </div>
+        <div class="card done">
+          <div class="ic" style="background:#FF5000">淘</div>
+          <div class="info"><div class="nm">芭芭农场浇水</div></div>
+          <div class="stamp">已签到 ✓</div>
+        </div>
+      </div>
+      <div class="ghead"><div class="grp"><span class="dot" style="background:#1677FF"></span>平台 · 支付宝 (2)</div><div class="prog">1/2</div></div>
+      <div class="list">
+        <div class="card undone">
+          <div class="ic" style="background:#1677FF">支</div>
+          <div class="info"><div class="nm">会员积分签到</div><div class="meta">每天 09:00 · 积分</div></div>
+          <button class="btn todo">去签到</button>
+        </div>
+        <div class="card done">
+          <div class="ic" style="background:#1677FF">支</div>
+          <div class="info"><div class="nm">蚂蚁森林能量</div></div>
+          <div class="stamp">已签到 ✓</div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- 编辑页 -->
+  <div>
+    <div class="cap">② 编辑页（重点：星期胶囊 / 日期格子）</div>
+    <div class="phone"><div class="screen">
+      <div class="navbar"><div class="iconbtn">‹</div><div class="title" style="flex:1;text-align:center">新增任务</div><div style="width:38px"></div></div>
+      <div class="form">
+        <div class="flabel">图标</div>
+        <div class="iconpick">
+          <div class="ipp on" style="background:#FF5000">淘</div><div class="ipp" style="background:#E1251B">京</div><div class="ipp" style="background:#1677FF">支</div><div class="ipp" style="background:#FFC300;color:#333">美</div><div class="ipp" style="background:#E02E24">拼</div><div class="ipp" style="background:#FF6A00">一</div><div class="ipp" style="background:#07C160">微</div>
+          <div class="ipp" style="background:#F44336"></div><div class="ipp" style="background:#FF9800"></div><div class="ipp" style="background:#4CAF50"></div><div class="ipp" style="background:#1677FF"></div><div class="ipp" style="background:#9C27B0"></div><div class="ipp" style="background:#E91E63"></div>
+          <div class="ipp" style="background:#f1f3f6;color:#333">🧧</div><div class="ipp" style="background:#f1f3f6;color:#333">💰</div><div class="ipp" style="background:#f1f3f6;color:#333">🌱</div><div class="ipp" style="background:#f1f3f6;color:#333">⚡</div><div class="ipp" style="background:#f1f3f6;color:#333">🎁</div><div class="ipp" style="background:#f1f3f6;color:#333">⭐</div><div class="ipp" style="background:#f1f3f6;color:#333">🔥</div>
+        </div>
+        <div class="upload">📷 从相册选择图片</div>
+
+        <div class="flabel">任务名称 *</div>
+        <div class="finput">会员积分签到</div>
+        <div class="flabel">所属平台</div>
+        <div class="finput">支付宝</div>
+        <div class="flabel">奖励类型</div>
+        <div class="chipbar"><div class="chip">现金</div><div class="chip on">积分</div><div class="chip">优惠券</div><div class="chip">能量</div></div>
+        <div class="flabel">签到频率</div>
+        <div class="chipbar"><div class="chip">每天</div><div class="chip on">每周</div><div class="chip">每月</div></div>
+
+        <div class="flabel">选择星期（可多选）</div>
+        <div class="daybar">
+          <div class="dc">一</div><div class="dc on">二</div><div class="dc">三</div><div class="dc on">四</div><div class="dc">五</div><div class="dc">六</div><div class="dc">日</div>
+        </div>
+
+        <div class="flabel">提醒时间</div>
+        <div class="time-opt"><span class="radio"></span>不限制时间</div>
+        <div class="time-opt on"><span class="radio"></span>指定时间<span class="tshow">09:00</span></div>
+
+        <div class="flabel">跳转方式</div>
+        <div class="finput">deeplink 优先 ▾</div>
+        <div class="flabel">链接地址 *</div>
+        <div class="finput">alipays://platformapi/startapp...</div>
+        <div class="flabel">备注</div>
+        <textarea class="finput">连续签到每天最多7积分</textarea>
+      </div>
+      <div class="savebar"><button>保存</button></div>
+    </div></div>
+  </div>
+
+  <!-- 设置页 -->
+  <div>
+    <div class="cap">③ 设置页</div>
+    <div class="phone"><div class="screen">
+      <div class="navbar"><div class="iconbtn">‹</div><div class="title" style="flex:1;text-align:center">设置</div><div style="width:38px"></div></div>
+      <div class="flabel" style="margin:12px 16px 0">任务管理</div>
+      <div class="setgroup">
+        <div class="srow"><span>全部任务</span><span class="val">6</span></div>
+        <div class="srow"><span>♻️ 重置今日打卡</span><span class="arrow">›</span></div>
+      </div>
+      <div class="flabel" style="margin:16px 16px 0">数据</div>
+      <div class="setgroup">
+        <div class="srow"><span>⬆️ 导出配置 (JSON)</span><span class="arrow">›</span></div>
+        <div class="srow"><span>⬇️ 导入配置</span><span class="arrow">›</span></div>
+      </div>
+      <div class="flabel" style="margin:16px 16px 0">关于</div>
+      <div class="setgroup">
+        <div class="srow"><span>提示</span><span class="val">数据存本地</span></div>
+        <div class="srow"><span>版本</span><span class="val">1.0</span></div>
+      </div>
+    </div></div>
+  </div>
+
+</div>
+
+<div class="note">
+  <h3>你截图强调的规格，我会这样实现</h3>
+  <ul>
+    <li>星期胶囊 / 日期格子<b>未选中</b>：<code>浅灰底 #F2F3F5 + 深灰字</code></li>
+    <li><b>选中</b>：<code>实心橙 #FF6A3C + 白色加粗 + 轻微投影</code>（不是原型里的红，按你的截图改）</li>
+    <li>点击反馈：<code>150ms 轻微放大回弹</code>（按下缩小、松开弹回），有"按住了"的手感</li>
+    <li><b>今天那一格</b>（如 18 号）：格子额外加 <code>主色描边 + 底部小圆点</code>，方便对照"选了哪几天、今天到没到"</li>
+  </ul>
+  <p style="font-size:13px;color:#6b7280;margin:12px 0 0">另外原型里 mastery 的功能都会做：进度卡/环形百分比、四种分组、图标选择（预设+纯色+emoji+相册）、奖励类型、频率联动、三种跳转策略、设置页导入导出/重置。有要增减的直接说。</p>
+</div>
+
+<div class="xmlsec"><h2>XML 源码（与上方界面一一对应）</h2><p class="desc">上半部分是最终界面效果，下面每个文件就是渲染它的真实 XML。确认无误后我据此补齐 Kotlin 逻辑并构建 APK。</p><div class="xcard"><h3>app/src/main/res/layout/activity_main.xml<small>← 对应上方界面</small></h3><pre><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;<span class="x-t">LinearLayout</span> xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;
+    android:id=&quot;@+id/rootView&quot;
+    android:layout_width=&quot;match_parent&quot;
+    android:layout_height=&quot;match_parent&quot;
+    android:orientation=&quot;vertical&quot;
+    android:background=&quot;@color/page_bg&quot;&gt;
+
+    <span class="x-c">&lt;!-- 顶栏 --&gt;</span>
+    &lt;<span class="x-t">LinearLayout</span>
+        android:layout_width=&quot;match_parent&quot;
+        android:layout_height=&quot;56dp&quot;
+        android:gravity=&quot;center_vertical&quot;
+        android:paddingStart=&quot;16dp&quot;
+        android:paddingEnd=&quot;12dp&quot;
+        android:orientation=&quot;horizontal&quot;&gt;
+
+        &lt;<span class="x-t">TextView</span>
+            android:layout_width=&quot;0dp&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:layout_weight=&quot;1&quot;
+            android:text=&quot;@string/app_name&quot;
+            android:textSize=&quot;20sp&quot;
+            android:textStyle=&quot;bold&quot;
+            android:textColor=&quot;@color/ink&quot; /&gt;
+
+        &lt;<span class="x-t">TextView</span>
+            android:id=&quot;@+id/btnSettings&quot;
+            android:layout_width=&quot;40dp&quot;
+            android:layout_height=&quot;40dp&quot;
+            android:gravity=&quot;center&quot;
+            android:text=&quot;⚙&quot;
+            android:textSize=&quot;22sp&quot;
+            android:textColor=&quot;#374151&quot;
+            android:background=&quot;?attr/selectableItemBackgroundBorderless&quot; /&gt;
+
+        &lt;<span class="x-t">TextView</span>
+            android:id=&quot;@+id/btnAdd&quot;
+            android:layout_width=&quot;40dp&quot;
+            android:layout_height=&quot;40dp&quot;
+            android:layout_marginStart=&quot;4dp&quot;
+            android:gravity=&quot;center&quot;
+            android:text=&quot;＋&quot;
+            android:textSize=&quot;24sp&quot;
+            android:textStyle=&quot;bold&quot;
+            android:textColor=&quot;@color/white&quot;
+            android:background=&quot;@drawable/bg_add_button&quot; /&gt;
+    &lt;/<span class="x-t">LinearLayout</span>&gt;
+
+    <span class="x-c">&lt;!-- 进度卡 --&gt;</span>
+    &lt;<span class="x-t">LinearLayout</span>
+        android:layout_width=&quot;match_parent&quot;
+        android:layout_height=&quot;wrap_content&quot;
+        android:layout_marginStart=&quot;14dp&quot;
+        android:layout_marginEnd=&quot;14dp&quot;
+        android:layout_marginTop=&quot;2dp&quot;
+        android:layout_marginBottom=&quot;10dp&quot;
+        android:background=&quot;@drawable/bg_progress&quot;
+        android:padding=&quot;16dp&quot;
+        android:gravity=&quot;center_vertical&quot;
+        android:orientation=&quot;horizontal&quot;&gt;
+
+        &lt;<span class="x-t">LinearLayout</span>
+            android:layout_width=&quot;0dp&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:layout_weight=&quot;1&quot;
+            android:orientation=&quot;vertical&quot;&gt;
+
+            &lt;<span class="x-t">TextView</span>
+                android:id=&quot;@+id/tvTodayDate&quot;
+                android:layout_width=&quot;wrap_content&quot;
+                android:layout_height=&quot;wrap_content&quot;
+                android:text=&quot;今日&quot;
+                android:textSize=&quot;13sp&quot;
+                android:textColor=&quot;#E6FFFFFF&quot; /&gt;
+
+            &lt;<span class="x-t">TextView</span>
+                android:id=&quot;@+id/tvTodoCount&quot;
+                android:layout_width=&quot;wrap_content&quot;
+                android:layout_height=&quot;wrap_content&quot;
+                android:layout_marginTop=&quot;2dp&quot;
+                android:text=&quot;0&quot;
+                android:textSize=&quot;26sp&quot;
+                android:textStyle=&quot;bold&quot;
+                android:textColor=&quot;@color/white&quot; /&gt;
+
+            &lt;<span class="x-t">TextView</span>
+                android:layout_width=&quot;wrap_content&quot;
+                android:layout_height=&quot;wrap_content&quot;
+                android:text=&quot;项待签到&quot;
+                android:textSize=&quot;13sp&quot;
+                android:textColor=&quot;#E6FFFFFF&quot; /&gt;
+        &lt;/<span class="x-t">LinearLayout</span>&gt;
+
+        &lt;<span class="x-t">LinearLayout</span>
+            android:layout_width=&quot;wrap_content&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:orientation=&quot;vertical&quot;
+            android:gravity=&quot;center&quot;&gt;
+
+            &lt;<span class="x-t">TextView</span>
+                android:layout_width=&quot;wrap_content&quot;
+                android:layout_height=&quot;wrap_content&quot;
+                android:text=&quot;今日进度&quot;
+                android:textSize=&quot;12sp&quot;
+                android:textColor=&quot;#E6FFFFFF&quot; /&gt;
+
+            &lt;<span class="x-t">com.checkin.app.ui.RingProgressView</span>
+                android:id=&quot;@+id/ringProgress&quot;
+                android:layout_width=&quot;52dp&quot;
+                android:layout_height=&quot;52dp&quot;
+                android:layout_marginTop=&quot;4dp&quot; /&gt;
+        &lt;/<span class="x-t">LinearLayout</span>&gt;
+    &lt;/<span class="x-t">LinearLayout</span>&gt;
+
+    <span class="x-c">&lt;!-- 分组切换栏 --&gt;</span>
+    &lt;<span class="x-t">HorizontalScrollView</span>
+        android:layout_width=&quot;match_parent&quot;
+        android:layout_height=&quot;wrap_content&quot;
+        android:scrollbars=&quot;none&quot;
+        android:paddingStart=&quot;14dp&quot;
+        android:paddingEnd=&quot;14dp&quot;
+        android:layout_marginBottom=&quot;6dp&quot;&gt;
+
+        &lt;<span class="x-t">LinearLayout</span>
+            android:id=&quot;@+id/groupBar&quot;
+            android:layout_width=&quot;wrap_content&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:orientation=&quot;horizontal&quot; /&gt;
+    &lt;/<span class="x-t">HorizontalScrollView</span>&gt;
+
+    <span class="x-c">&lt;!-- 列表 --&gt;</span>
+    &lt;<span class="x-t">FrameLayout</span>
+        android:layout_width=&quot;match_parent&quot;
+        android:layout_height=&quot;0dp&quot;
+        android:layout_weight=&quot;1&quot;&gt;
+
+        &lt;<span class="x-t">androidx.recyclerview.widget.RecyclerView</span>
+            android:id=&quot;@+id/recyclerView&quot;
+            android:layout_width=&quot;match_parent&quot;
+            android:layout_height=&quot;match_parent&quot;
+            android:clipToPadding=&quot;false&quot;
+            android:paddingBottom=&quot;24dp&quot; /&gt;
+
+        &lt;<span class="x-t">TextView</span>
+            android:id=&quot;@+id/emptyView&quot;
+            android:layout_width=&quot;match_parent&quot;
+            android:layout_height=&quot;match_parent&quot;
+            android:gravity=&quot;center&quot;
+            android:text=&quot;@string/empty_today&quot;
+            android:textSize=&quot;14sp&quot;
+            android:textColor=&quot;#9aa3af&quot;
+            android:visibility=&quot;gone&quot; /&gt;
+    &lt;/<span class="x-t">FrameLayout</span>&gt;
+
+&lt;/<span class="x-t">LinearLayout</span>&gt;
+</code></pre></div><div class="xcard"><h3>app/src/main/res/layout/item_task.xml<small>← 对应上方界面</small></h3><pre><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;<span class="x-t">LinearLayout</span> xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;
+    android:id=&quot;@+id/cardRoot&quot;
+    android:layout_width=&quot;match_parent&quot;
+    android:layout_height=&quot;wrap_content&quot;
+    android:layout_marginBottom=&quot;9dp&quot;
+    android:background=&quot;@drawable/bg_card&quot;
+    android:gravity=&quot;center_vertical&quot;
+    android:minHeight=&quot;72dp&quot;
+    android:orientation=&quot;horizontal&quot;
+    android:paddingStart=&quot;14dp&quot;
+    android:paddingEnd=&quot;14dp&quot;
+    android:paddingTop=&quot;11dp&quot;
+    android:paddingBottom=&quot;11dp&quot;&gt;
+
+    <span class="x-c">&lt;!-- 图标：代码动态设置背景色与文字 --&gt;</span>
+    &lt;<span class="x-t">TextView</span>
+        android:id=&quot;@+id/taskIcon&quot;
+        android:layout_width=&quot;40dp&quot;
+        android:layout_height=&quot;40dp&quot;
+        android:gravity=&quot;center&quot;
+        android:textColor=&quot;@color/white&quot;
+        android:textSize=&quot;15sp&quot;
+        android:textStyle=&quot;bold&quot; /&gt;
+
+    &lt;<span class="x-t">LinearLayout</span>
+        android:layout_width=&quot;0dp&quot;
+        android:layout_height=&quot;wrap_content&quot;
+        android:layout_marginStart=&quot;12dp&quot;
+        android:layout_weight=&quot;1&quot;
+        android:orientation=&quot;vertical&quot;&gt;
+
+        &lt;<span class="x-t">TextView</span>
+            android:id=&quot;@+id/taskName&quot;
+            android:layout_width=&quot;match_parent&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:ellipsize=&quot;end&quot;
+            android:maxLines=&quot;1&quot;
+            android:textColor=&quot;@color/ink&quot;
+            android:textSize=&quot;15sp&quot;
+            android:textStyle=&quot;bold&quot; /&gt;
+
+        &lt;<span class="x-t">TextView</span>
+            android:id=&quot;@+id/taskMeta&quot;
+            android:layout_width=&quot;match_parent&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:layout_marginTop=&quot;3dp&quot;
+            android:textColor=&quot;@color/gray_text&quot;
+            android:textSize=&quot;12sp&quot; /&gt;
+    &lt;/<span class="x-t">LinearLayout</span>&gt;
+
+    &lt;<span class="x-t">TextView</span>
+        android:id=&quot;@+id/btnCheckin&quot;
+        android:layout_width=&quot;wrap_content&quot;
+        android:layout_height=&quot;wrap_content&quot;
+        android:layout_marginStart=&quot;10dp&quot;
+        android:background=&quot;@drawable/bg_btn_todo&quot;
+        android:gravity=&quot;center&quot;
+        android:minWidth=&quot;76dp&quot;
+        android:paddingStart=&quot;16dp&quot;
+        android:paddingEnd=&quot;16dp&quot;
+        android:paddingTop=&quot;8dp&quot;
+        android:paddingBottom=&quot;8dp&quot;
+        android:text=&quot;去签到&quot;
+        android:textColor=&quot;@color/white&quot;
+        android:textSize=&quot;14sp&quot;
+        android:textStyle=&quot;bold&quot; /&gt;
+
+    &lt;<span class="x-t">TextView</span>
+        android:id=&quot;@+id/taskStamp&quot;
+        android:layout_width=&quot;wrap_content&quot;
+        android:layout_height=&quot;wrap_content&quot;
+        android:layout_marginStart=&quot;10dp&quot;
+        android:text=&quot;已签到 ✓&quot;
+        android:textColor=&quot;@color/brand_green&quot;
+        android:textSize=&quot;14sp&quot;
+        android:textStyle=&quot;bold&quot;
+        android:visibility=&quot;gone&quot; /&gt;
+&lt;/<span class="x-t">LinearLayout</span>&gt;
+</code></pre></div><div class="xcard"><h3>app/src/main/res/layout/item_group_header.xml<small>← 对应上方界面</small></h3><pre><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;<span class="x-t">LinearLayout</span> xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;
+    android:layout_width=&quot;match_parent&quot;
+    android:layout_height=&quot;wrap_content&quot;
+    android:orientation=&quot;horizontal&quot;
+    android:gravity=&quot;center_vertical&quot;
+    android:paddingStart=&quot;16dp&quot;
+    android:paddingEnd=&quot;16dp&quot;
+    android:paddingTop=&quot;10dp&quot;
+    android:paddingBottom=&quot;6dp&quot;&gt;
+
+    &lt;<span class="x-t">View</span>
+        android:id=&quot;@+id/ghDot&quot;
+        android:layout_width=&quot;8dp&quot;
+        android:layout_height=&quot;8dp&quot;
+        android:background=&quot;@drawable/bg_dot_blue&quot; /&gt;
+
+    &lt;<span class="x-t">TextView</span>
+        android:id=&quot;@+id/ghName&quot;
+        android:layout_width=&quot;0dp&quot;
+        android:layout_height=&quot;wrap_content&quot;
+        android:layout_weight=&quot;1&quot;
+        android:layout_marginStart=&quot;7dp&quot;
+        android:textSize=&quot;13sp&quot;
+        android:textStyle=&quot;bold&quot;
+        android:textColor=&quot;#6b7280&quot; /&gt;
+
+    &lt;<span class="x-t">TextView</span>
+        android:id=&quot;@+id/ghProgress&quot;
+        android:layout_width=&quot;wrap_content&quot;
+        android:layout_height=&quot;wrap_content&quot;
+        android:textSize=&quot;13sp&quot;
+        android:textStyle=&quot;bold&quot;
+        android:textColor=&quot;#9aa3af&quot; /&gt;
+&lt;/<span class="x-t">LinearLayout</span>&gt;
+</code></pre></div><div class="xcard"><h3>app/src/main/res/layout/activity_edit.xml<small>← 对应上方界面</small></h3><pre><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;<span class="x-t">LinearLayout</span> xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;
+    android:layout_width=&quot;match_parent&quot;
+    android:layout_height=&quot;match_parent&quot;
+    android:background=&quot;@color/page_bg&quot;
+    android:orientation=&quot;vertical&quot;&gt;
+
+    <span class="x-c">&lt;!-- 顶栏 --&gt;</span>
+    &lt;<span class="x-t">LinearLayout</span>
+        android:layout_width=&quot;match_parent&quot;
+        android:layout_height=&quot;56dp&quot;
+        android:gravity=&quot;center_vertical&quot;
+        android:orientation=&quot;horizontal&quot;
+        android:paddingStart=&quot;12dp&quot;
+        android:paddingEnd=&quot;12dp&quot;&gt;
+
+        &lt;<span class="x-t">TextView</span>
+            android:id=&quot;@+id/btnBack&quot;
+            android:layout_width=&quot;40dp&quot;
+            android:layout_height=&quot;40dp&quot;
+            android:gravity=&quot;center&quot;
+            android:text=&quot;‹&quot;
+            android:textSize=&quot;28sp&quot;
+            android:textColor=&quot;#374151&quot; /&gt;
+
+        &lt;<span class="x-t">TextView</span>
+            android:id=&quot;@+id/tvEditTitle&quot;
+            android:layout_width=&quot;0dp&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:layout_weight=&quot;1&quot;
+            android:gravity=&quot;center&quot;
+            android:text=&quot;新增任务&quot;
+            android:textSize=&quot;18sp&quot;
+            android:textStyle=&quot;bold&quot;
+            android:textColor=&quot;@color/ink&quot; /&gt;
+
+        &lt;<span class="x-t">View</span> android:layout_width=&quot;40dp&quot; android:layout_height=&quot;40dp&quot; /&gt;
+    &lt;/<span class="x-t">LinearLayout</span>&gt;
+
+    &lt;<span class="x-t">ScrollView</span>
+        android:layout_width=&quot;match_parent&quot;
+        android:layout_height=&quot;0dp&quot;
+        android:layout_weight=&quot;1&quot;&gt;
+
+        &lt;<span class="x-t">LinearLayout</span>
+            android:layout_width=&quot;match_parent&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:orientation=&quot;vertical&quot;
+            android:paddingStart=&quot;16dp&quot;
+            android:paddingEnd=&quot;16dp&quot;
+            android:paddingBottom=&quot;16dp&quot;&gt;
+
+            <span class="x-c">&lt;!-- 图标 --&gt;</span>
+            &lt;<span class="x-t">TextView</span> style=&quot;@style/FormLabel&quot; android:text=&quot;图标&quot; /&gt;
+            &lt;<span class="x-t">GridView</span>
+                android:id=&quot;@+id/iconGrid&quot;
+                android:layout_width=&quot;match_parent&quot;
+                android:layout_height=&quot;wrap_content&quot;
+                android:numColumns=&quot;7&quot;
+                android:horizontalSpacing=&quot;9dp&quot;
+                android:verticalSpacing=&quot;9dp&quot;
+                android:scrollbars=&quot;none&quot; /&gt;
+            &lt;<span class="x-t">TextView</span>
+                android:id=&quot;@+id/btnPickImage&quot;
+                android:layout_width=&quot;match_parent&quot;
+                android:layout_height=&quot;wrap_content&quot;
+                android:layout_marginTop=&quot;10dp&quot;
+                android:background=&quot;@drawable/bg_upload&quot;
+                android:gravity=&quot;center&quot;
+                android:padding=&quot;12dp&quot;
+                android:text=&quot;📷 从相册选择图片&quot;
+                android:textColor=&quot;#6b7280&quot;
+                android:textSize=&quot;14sp&quot; /&gt;
+            &lt;<span class="x-t">ImageView</span>
+                android:id=&quot;@+id/imagePreview&quot;
+                android:layout_width=&quot;56dp&quot;
+                android:layout_height=&quot;56dp&quot;
+                android:layout_gravity=&quot;center_horizontal&quot;
+                android:layout_marginTop=&quot;10dp&quot;
+                android:visibility=&quot;gone&quot; /&gt;
+
+            <span class="x-c">&lt;!-- 任务名称 --&gt;</span>
+            &lt;<span class="x-t">TextView</span> style=&quot;@style/FormLabel&quot; android:text=&quot;任务名称 *&quot; /&gt;
+            &lt;<span class="x-t">EditText</span>
+                android:id=&quot;@+id/etName&quot;
+                style=&quot;@style/FormInput&quot;
+                android:hint=&quot;如：支付宝会员积分签到&quot; /&gt;
+
+            <span class="x-c">&lt;!-- 所属平台 --&gt;</span>
+            &lt;<span class="x-t">TextView</span> style=&quot;@style/FormLabel&quot; android:text=&quot;所属平台&quot; /&gt;
+            &lt;<span class="x-t">EditText</span>
+                android:id=&quot;@+id/etPlatform&quot;
+                style=&quot;@style/FormInput&quot;
+                android:hint=&quot;如：支付宝&quot; /&gt;
+
+            <span class="x-c">&lt;!-- 奖励类型 --&gt;</span>
+            &lt;<span class="x-t">TextView</span> style=&quot;@style/FormLabel&quot; android:text=&quot;奖励类型&quot; /&gt;
+            &lt;<span class="x-t">LinearLayout</span>
+                android:id=&quot;@+id/rewardBar&quot;
+                android:layout_width=&quot;match_parent&quot;
+                android:layout_height=&quot;wrap_content&quot;
+                android:orientation=&quot;horizontal&quot; /&gt;
+
+            <span class="x-c">&lt;!-- 签到频率 --&gt;</span>
+            &lt;<span class="x-t">TextView</span> style=&quot;@style/FormLabel&quot; android:text=&quot;签到频率&quot; /&gt;
+            &lt;<span class="x-t">LinearLayout</span>
+                android:id=&quot;@+id/freqBar&quot;
+                android:layout_width=&quot;match_parent&quot;
+                android:layout_height=&quot;wrap_content&quot;
+                android:orientation=&quot;horizontal&quot; /&gt;
+
+            <span class="x-c">&lt;!-- 星期（可多选） --&gt;</span>
+            &lt;<span class="x-t">LinearLayout</span>
+                android:id=&quot;@+id/weekWrap&quot;
+                android:layout_width=&quot;match_parent&quot;
+                android:layout_height=&quot;wrap_content&quot;
+                android:orientation=&quot;vertical&quot;
+                android:visibility=&quot;gone&quot;&gt;
+                &lt;<span class="x-t">TextView</span> style=&quot;@style/FormLabel&quot; android:text=&quot;选择星期（可多选）&quot; /&gt;
+                &lt;<span class="x-t">LinearLayout</span>
+                    android:id=&quot;@+id/weekBar&quot;
+                    android:layout_width=&quot;match_parent&quot;
+                    android:layout_height=&quot;wrap_content&quot;
+                    android:orientation=&quot;horizontal&quot; /&gt;
+            &lt;/<span class="x-t">LinearLayout</span>&gt;
+
+            <span class="x-c">&lt;!-- 每月日期（可多选） --&gt;</span>
+            &lt;<span class="x-t">LinearLayout</span>
+                android:id=&quot;@+id/monthWrap&quot;
+                android:layout_width=&quot;match_parent&quot;
+                android:layout_height=&quot;wrap_content&quot;
+                android:orientation=&quot;vertical&quot;
+                android:visibility=&quot;gone&quot;&gt;
+                &lt;<span class="x-t">TextView</span> style=&quot;@style/FormLabel&quot; android:text=&quot;选择日期（可多选）&quot; /&gt;
+                &lt;<span class="x-t">GridView</span>
+                    android:id=&quot;@+id/monthGrid&quot;
+                    android:layout_width=&quot;match_parent&quot;
+                    android:layout_height=&quot;wrap_content&quot;
+                    android:numColumns=&quot;7&quot;
+                    android:horizontalSpacing=&quot;6dp&quot;
+                    android:verticalSpacing=&quot;6dp&quot;
+                    android:scrollbars=&quot;none&quot; /&gt;
+            &lt;/<span class="x-t">LinearLayout</span>&gt;
+
+            <span class="x-c">&lt;!-- 提醒时间 --&gt;</span>
+            &lt;<span class="x-t">TextView</span> style=&quot;@style/FormLabel&quot; android:text=&quot;提醒时间&quot; /&gt;
+            &lt;<span class="x-t">LinearLayout</span>
+                android:id=&quot;@+id/timeFree&quot;
+                android:layout_width=&quot;match_parent&quot;
+                android:layout_height=&quot;wrap_content&quot;
+                android:background=&quot;@drawable/bg_time_opt&quot;
+                android:gravity=&quot;center_vertical&quot;
+                android:orientation=&quot;horizontal&quot;
+                android:padding=&quot;12dp&quot;&gt;
+                &lt;<span class="x-t">View</span> android:id=&quot;@+id/radioFree&quot; style=&quot;@style/RadioDot&quot; /&gt;
+                &lt;<span class="x-t">TextView</span> android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot;
+                    android:layout_marginStart=&quot;10dp&quot; android:text=&quot;不限制时间&quot;
+                    android:textColor=&quot;#374151&quot; android:textSize=&quot;14sp&quot; /&gt;
+            &lt;/<span class="x-t">LinearLayout</span>&gt;
+            &lt;<span class="x-t">LinearLayout</span>
+                android:id=&quot;@+id/timeFix&quot;
+                android:layout_width=&quot;match_parent&quot;
+                android:layout_height=&quot;wrap_content&quot;
+                android:layout_marginTop=&quot;8dp&quot;
+                android:background=&quot;@drawable/bg_time_opt&quot;
+                android:gravity=&quot;center_vertical&quot;
+                android:orientation=&quot;horizontal&quot;
+                android:padding=&quot;12dp&quot;&gt;
+                &lt;<span class="x-t">View</span> android:id=&quot;@+id/radioFix&quot; style=&quot;@style/RadioDot&quot; /&gt;
+                &lt;<span class="x-t">TextView</span> android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot;
+                    android:layout_marginStart=&quot;10dp&quot; android:text=&quot;指定时间&quot;
+                    android:textColor=&quot;#374151&quot; android:textSize=&quot;14sp&quot; /&gt;
+                &lt;<span class="x-t">TextView</span>
+                    android:id=&quot;@+id/tvTime&quot;
+                    android:layout_width=&quot;wrap_content&quot;
+                    android:layout_height=&quot;wrap_content&quot;
+                    android:layout_marginStart=&quot;8dp&quot;
+                    android:text=&quot;09:00&quot;
+                    android:textColor=&quot;@color/brand_orange&quot;
+                    android:textSize=&quot;14sp&quot;
+                    android:textStyle=&quot;bold&quot; /&gt;
+            &lt;/<span class="x-t">LinearLayout</span>&gt;
+
+            &lt;<span class="x-t">TextView</span>
+                android:id=&quot;@+id/tvFreqPreview&quot;
+                android:layout_width=&quot;match_parent&quot;
+                android:layout_height=&quot;wrap_content&quot;
+                android:layout_marginTop=&quot;10dp&quot;
+                android:gravity=&quot;center&quot;
+                android:text=&quot;预览：每天&quot;
+                android:textColor=&quot;#9aa3ad&quot;
+                android:textSize=&quot;12sp&quot; /&gt;
+
+            <span class="x-c">&lt;!-- 跳转方式 --&gt;</span>
+            &lt;<span class="x-t">TextView</span> style=&quot;@style/FormLabel&quot; android:text=&quot;跳转方式&quot; /&gt;
+            &lt;<span class="x-t">Spinner</span>
+                android:id=&quot;@+id/spStrategy&quot;
+                android:layout_width=&quot;match_parent&quot;
+                android:layout_height=&quot;48dp&quot;
+                android:background=&quot;@drawable/bg_input&quot; /&gt;
+
+            <span class="x-c">&lt;!-- 链接 --&gt;</span>
+            &lt;<span class="x-t">TextView</span> style=&quot;@style/FormLabel&quot; android:text=&quot;链接地址 *&quot; /&gt;
+            &lt;<span class="x-t">EditText</span> android:id=&quot;@+id/etLink&quot; style=&quot;@style/FormInput&quot; android:hint=&quot;alipays://... 或 https://...&quot; /&gt;
+
+            <span class="x-c">&lt;!-- 备用链接 --&gt;</span>
+            &lt;<span class="x-t">TextView</span> style=&quot;@style/FormLabel&quot; android:text=&quot;备用链接（H5兜底）&quot; /&gt;
+            &lt;<span class="x-t">EditText</span> android:id=&quot;@+id/etBackup&quot; style=&quot;@style/FormInput&quot; android:hint=&quot;https://...&quot; /&gt;
+
+            <span class="x-c">&lt;!-- 包名 --&gt;</span>
+            &lt;<span class="x-t">TextView</span> style=&quot;@style/FormLabel&quot; android:text=&quot;应用包名&quot; /&gt;
+            &lt;<span class="x-t">EditText</span> android:id=&quot;@+id/etPackage&quot; style=&quot;@style/FormInput&quot; android:hint=&quot;com.eg.android.AlipayGphone&quot; /&gt;
+
+            <span class="x-c">&lt;!-- 备注 --&gt;</span>
+            &lt;<span class="x-t">TextView</span> style=&quot;@style/FormLabel&quot; android:text=&quot;备注&quot; /&gt;
+            &lt;<span class="x-t">EditText</span>
+                android:id=&quot;@+id/etNote&quot;
+                style=&quot;@style/FormInput&quot;
+                android:gravity=&quot;top&quot;
+                android:hint=&quot;如：连续签到每天最多7积分&quot;
+                android:lines=&quot;3&quot; /&gt;
+
+            <span class="x-c">&lt;!-- 删除按钮 --&gt;</span>
+            &lt;<span class="x-t">TextView</span>
+                android:id=&quot;@+id/btnDelete&quot;
+                android:layout_width=&quot;match_parent&quot;
+                android:layout_height=&quot;wrap_content&quot;
+                android:layout_marginTop=&quot;20dp&quot;
+                android:background=&quot;@drawable/bg_btn_danger&quot;
+                android:gravity=&quot;center&quot;
+                android:padding=&quot;12dp&quot;
+                android:text=&quot;删除任务&quot;
+                android:textColor=&quot;@color/white&quot;
+                android:textSize=&quot;15sp&quot;
+                android:textStyle=&quot;bold&quot;
+                android:visibility=&quot;gone&quot; /&gt;
+        &lt;/<span class="x-t">LinearLayout</span>&gt;
+    &lt;/<span class="x-t">ScrollView</span>&gt;
+
+    <span class="x-c">&lt;!-- 底部保存栏 --&gt;</span>
+    &lt;<span class="x-t">LinearLayout</span>
+        android:layout_width=&quot;match_parent&quot;
+        android:layout_height=&quot;wrap_content&quot;
+        android:background=&quot;@color/card&quot;
+        android:orientation=&quot;vertical&quot;
+        android:paddingStart=&quot;16dp&quot;
+        android:paddingEnd=&quot;16dp&quot;
+        android:paddingTop=&quot;10dp&quot;
+        android:paddingBottom=&quot;10dp&quot;&gt;
+        &lt;<span class="x-t">TextView</span>
+            android:id=&quot;@+id/btnSave&quot;
+            android:layout_width=&quot;match_parent&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:background=&quot;@drawable/bg_btn_todo&quot;
+            android:gravity=&quot;center&quot;
+            android:padding=&quot;14dp&quot;
+            android:text=&quot;保存&quot;
+            android:textColor=&quot;@color/white&quot;
+            android:textSize=&quot;16sp&quot;
+            android:textStyle=&quot;bold&quot; /&gt;
+    &lt;/<span class="x-t">LinearLayout</span>&gt;
+&lt;/<span class="x-t">LinearLayout</span>&gt;
+</code></pre></div><div class="xcard"><h3>app/src/main/res/layout/activity_settings.xml<small>← 对应上方界面</small></h3><pre><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;<span class="x-t">LinearLayout</span> xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;
+    android:layout_width=&quot;match_parent&quot;
+    android:layout_height=&quot;match_parent&quot;
+    android:background=&quot;@color/page_bg&quot;
+    android:orientation=&quot;vertical&quot;&gt;
+
+    &lt;<span class="x-t">LinearLayout</span>
+        android:layout_width=&quot;match_parent&quot;
+        android:layout_height=&quot;56dp&quot;
+        android:gravity=&quot;center_vertical&quot;
+        android:orientation=&quot;horizontal&quot;
+        android:paddingStart=&quot;12dp&quot;
+        android:paddingEnd=&quot;12dp&quot;&gt;
+        &lt;<span class="x-t">TextView</span>
+            android:id=&quot;@+id/btnBack&quot;
+            android:layout_width=&quot;40dp&quot;
+            android:layout_height=&quot;40dp&quot;
+            android:gravity=&quot;center&quot;
+            android:text=&quot;‹&quot;
+            android:textSize=&quot;28sp&quot;
+            android:textColor=&quot;#374151&quot; /&gt;
+        &lt;<span class="x-t">TextView</span>
+            android:layout_width=&quot;0dp&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:layout_weight=&quot;1&quot;
+            android:gravity=&quot;center&quot;
+            android:text=&quot;设置&quot;
+            android:textSize=&quot;18sp&quot;
+            android:textStyle=&quot;bold&quot;
+            android:textColor=&quot;@color/ink&quot; /&gt;
+        &lt;<span class="x-t">View</span> android:layout_width=&quot;40dp&quot; android:layout_height=&quot;40dp&quot; /&gt;
+    &lt;/<span class="x-t">LinearLayout</span>&gt;
+
+    &lt;<span class="x-t">ScrollView</span>
+        android:layout_width=&quot;match_parent&quot;
+        android:layout_height=&quot;match_parent&quot;&gt;
+
+        &lt;<span class="x-t">LinearLayout</span>
+            android:layout_width=&quot;match_parent&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:orientation=&quot;vertical&quot;
+            android:paddingBottom=&quot;30dp&quot;&gt;
+
+            &lt;<span class="x-t">TextView</span> style=&quot;@style/FormLabel&quot; android:layout_marginStart=&quot;16dp&quot; android:text=&quot;任务管理&quot; /&gt;
+            &lt;<span class="x-t">LinearLayout</span> android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot;
+                android:layout_marginStart=&quot;16dp&quot; android:layout_marginEnd=&quot;16dp&quot;
+                android:background=&quot;@drawable/bg_card&quot; android:orientation=&quot;vertical&quot;&gt;
+                &lt;<span class="x-t">LinearLayout</span> style=&quot;@style/SettingRow&quot;&gt;
+                    &lt;<span class="x-t">TextView</span> android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot;
+                        android:layout_weight=&quot;1&quot; android:text=&quot;全部任务&quot; android:textSize=&quot;15sp&quot; android:textColor=&quot;@color/ink&quot; /&gt;
+                    &lt;<span class="x-t">TextView</span> android:id=&quot;@+id/tvTotal&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot;
+                        android:text=&quot;0&quot; android:textSize=&quot;14sp&quot; android:textColor=&quot;@color/gray_text&quot; /&gt;
+                &lt;/<span class="x-t">LinearLayout</span>&gt;
+                &lt;<span class="x-t">LinearLayout</span> android:id=&quot;@+id/rowReset&quot; style=&quot;@style/SettingRow&quot;&gt;
+                    &lt;<span class="x-t">TextView</span> android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot;
+                        android:layout_weight=&quot;1&quot; android:text=&quot;♻️ 重置今日打卡&quot; android:textSize=&quot;15sp&quot; android:textColor=&quot;@color/ink&quot; /&gt;
+                    &lt;<span class="x-t">TextView</span> android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot;
+                        android:text=&quot;›&quot; android:textSize=&quot;18sp&quot; android:textColor=&quot;@color/gray_text&quot; /&gt;
+                &lt;/<span class="x-t">LinearLayout</span>&gt;
+            &lt;/<span class="x-t">LinearLayout</span>&gt;
+
+            &lt;<span class="x-t">TextView</span> style=&quot;@style/FormLabel&quot; android:layout_marginStart=&quot;16dp&quot; android:layout_marginTop=&quot;16dp&quot; android:text=&quot;数据&quot; /&gt;
+            &lt;<span class="x-t">LinearLayout</span> android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot;
+                android:layout_marginStart=&quot;16dp&quot; android:layout_marginEnd=&quot;16dp&quot;
+                android:background=&quot;@drawable/bg_card&quot; android:orientation=&quot;vertical&quot;&gt;
+                &lt;<span class="x-t">LinearLayout</span> android:id=&quot;@+id/rowExport&quot; style=&quot;@style/SettingRow&quot;&gt;
+                    &lt;<span class="x-t">TextView</span> android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot;
+                        android:layout_weight=&quot;1&quot; android:text=&quot;⬆️ 导出配置 (JSON)&quot; android:textSize=&quot;15sp&quot; android:textColor=&quot;@color/ink&quot; /&gt;
+                    &lt;<span class="x-t">TextView</span> android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot;
+                        android:text=&quot;›&quot; android:textSize=&quot;18sp&quot; android:textColor=&quot;@color/gray_text&quot; /&gt;
+                &lt;/<span class="x-t">LinearLayout</span>&gt;
+                &lt;<span class="x-t">LinearLayout</span> android:id=&quot;@+id/rowImport&quot; style=&quot;@style/SettingRow&quot;&gt;
+                    &lt;<span class="x-t">TextView</span> android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot;
+                        android:layout_weight=&quot;1&quot; android:text=&quot;⬇️ 导入配置&quot; android:textSize=&quot;15sp&quot; android:textColor=&quot;@color/ink&quot; /&gt;
+                    &lt;<span class="x-t">TextView</span> android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot;
+                        android:text=&quot;›&quot; android:textSize=&quot;18sp&quot; android:textColor=&quot;@color/gray_text&quot; /&gt;
+                &lt;/<span class="x-t">LinearLayout</span>&gt;
+            &lt;/<span class="x-t">LinearLayout</span>&gt;
+
+            &lt;<span class="x-t">TextView</span> style=&quot;@style/FormLabel&quot; android:layout_marginStart=&quot;16dp&quot; android:layout_marginTop=&quot;16dp&quot; android:text=&quot;关于&quot; /&gt;
+            &lt;<span class="x-t">LinearLayout</span> android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot;
+                android:layout_marginStart=&quot;16dp&quot; android:layout_marginEnd=&quot;16dp&quot;
+                android:background=&quot;@drawable/bg_card&quot; android:orientation=&quot;vertical&quot;&gt;
+                &lt;<span class="x-t">LinearLayout</span> style=&quot;@style/SettingRow&quot;&gt;
+                    &lt;<span class="x-t">TextView</span> android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot;
+                        android:layout_weight=&quot;1&quot; android:text=&quot;提示&quot; android:textSize=&quot;15sp&quot; android:textColor=&quot;@color/ink&quot; /&gt;
+                    &lt;<span class="x-t">TextView</span> android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot;
+                        android:text=&quot;数据存本地&quot; android:textSize=&quot;14sp&quot; android:textColor=&quot;@color/gray_text&quot; /&gt;
+                &lt;/<span class="x-t">LinearLayout</span>&gt;
+                &lt;<span class="x-t">LinearLayout</span> style=&quot;@style/SettingRow&quot;&gt;
+                    &lt;<span class="x-t">TextView</span> android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot;
+                        android:layout_weight=&quot;1&quot; android:text=&quot;版本&quot; android:textSize=&quot;15sp&quot; android:textColor=&quot;@color/ink&quot; /&gt;
+                    &lt;<span class="x-t">TextView</span> android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot;
+                        android:text=&quot;1.0&quot; android:textSize=&quot;14sp&quot; android:textColor=&quot;@color/gray_text&quot; /&gt;
+                &lt;/<span class="x-t">LinearLayout</span>&gt;
+            &lt;/<span class="x-t">LinearLayout</span>&gt;
+        &lt;/<span class="x-t">LinearLayout</span>&gt;
+    &lt;/<span class="x-t">ScrollView</span>&gt;
+&lt;/<span class="x-t">LinearLayout</span>&gt;
+</code></pre></div><div class="xcard"><h3>app/src/main/res/values/colors.xml<small>← 对应上方界面</small></h3><pre><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;<span class="x-t">resources</span>&gt;
+    &lt;<span class="x-t">color</span> name=&quot;brand_red&quot;&gt;#F44336&lt;/<span class="x-t">color</span>&gt;
+    &lt;<span class="x-t">color</span> name=&quot;brand_green&quot;&gt;#4CAF50&lt;/<span class="x-t">color</span>&gt;
+    &lt;<span class="x-t">color</span> name=&quot;brand_blue&quot;&gt;#3B82F6&lt;/<span class="x-t">color</span>&gt;
+    &lt;<span class="x-t">color</span> name=&quot;brand_blue_dark&quot;&gt;#5B8DFF&lt;/<span class="x-t">color</span>&gt;
+    &lt;<span class="x-t">color</span> name=&quot;brand_orange&quot;&gt;#FF6A3C&lt;/<span class="x-t">color</span>&gt;
+    &lt;<span class="x-t">color</span> name=&quot;ink&quot;&gt;#1f2937&lt;/<span class="x-t">color</span>&gt;
+    &lt;<span class="x-t">color</span> name=&quot;gray_text&quot;&gt;#9ca3af&lt;/<span class="x-t">color</span>&gt;
+    &lt;<span class="x-t">color</span> name=&quot;line&quot;&gt;#eceef1&lt;/<span class="x-t">color</span>&gt;
+    &lt;<span class="x-t">color</span> name=&quot;page_bg&quot;&gt;#f4f6f9&lt;/<span class="x-t">color</span>&gt;
+    &lt;<span class="x-t">color</span> name=&quot;card&quot;&gt;#ffffff&lt;/<span class="x-t">color</span>&gt;
+    &lt;<span class="x-t">color</span> name=&quot;chip_gray&quot;&gt;#F2F3F5&lt;/<span class="x-t">color</span>&gt;
+    &lt;<span class="x-t">color</span> name=&quot;chip_gray_text&quot;&gt;#4B5563&lt;/<span class="x-t">color</span>&gt;
+    &lt;<span class="x-t">color</span> name=&quot;seg_text&quot;&gt;#5b6472&lt;/<span class="x-t">color</span>&gt;
+    &lt;<span class="x-t">color</span> name=&quot;white&quot;&gt;#FFFFFF&lt;/<span class="x-t">color</span>&gt;
+&lt;/<span class="x-t">resources</span>&gt;
+</code></pre></div><div class="xcard"><h3>app/src/main/res/values/themes.xml<small>← 对应上方界面</small></h3><pre><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;<span class="x-t">resources</span>&gt;
+    &lt;<span class="x-t">style</span> name=&quot;Theme.Checkin&quot; parent=&quot;Theme.MaterialComponents.DayNight.NoActionBar&quot;&gt;
+        &lt;<span class="x-t">item</span> name=&quot;colorPrimary&quot;&gt;@color/brand_red&lt;/<span class="x-t">item</span>&gt;
+        &lt;<span class="x-t">item</span> name=&quot;colorPrimaryVariant&quot;&gt;#D32F2F&lt;/<span class="x-t">item</span>&gt;
+        &lt;<span class="x-t">item</span> name=&quot;colorOnPrimary&quot;&gt;@color/white&lt;/<span class="x-t">item</span>&gt;
+        &lt;<span class="x-t">item</span> name=&quot;colorSecondary&quot;&gt;@color/brand_blue&lt;/<span class="x-t">item</span>&gt;
+        &lt;<span class="x-t">item</span> name=&quot;colorOnSecondary&quot;&gt;@color/white&lt;/<span class="x-t">item</span>&gt;
+        &lt;<span class="x-t">item</span> name=&quot;android:statusBarColor&quot;&gt;@color/brand_red&lt;/<span class="x-t">item</span>&gt;
+        &lt;<span class="x-t">item</span> name=&quot;android:windowBackground&quot;&gt;@color/page_bg&lt;/<span class="x-t">item</span>&gt;
+        &lt;<span class="x-t">item</span> name=&quot;android:fontFamily&quot;&gt;sans&lt;/<span class="x-t">item</span>&gt;
+    &lt;/<span class="x-t">style</span>&gt;
+&lt;/<span class="x-t">resources</span>&gt;
+</code></pre></div><div class="xcard"><h3>app/src/main/res/values/styles.xml<small>← 对应上方界面</small></h3><pre><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;<span class="x-t">resources</span>&gt;
+
+    &lt;<span class="x-t">style</span> name=&quot;FormLabel&quot;&gt;
+        &lt;<span class="x-t">item</span> name=&quot;android:layout_width&quot;&gt;match_parent&lt;/<span class="x-t">item</span>&gt;
+        &lt;<span class="x-t">item</span> name=&quot;android:layout_height&quot;&gt;wrap_content&lt;/<span class="x-t">item</span>&gt;
+        &lt;<span class="x-t">item</span> name=&quot;android:layout_marginTop&quot;&gt;14dp&lt;/<span class="x-t">item</span>&gt;
+        &lt;<span class="x-t">item</span> name=&quot;android:layout_marginBottom&quot;&gt;6dp&lt;/<span class="x-t">item</span>&gt;
+        &lt;<span class="x-t">item</span> name=&quot;android:textColor&quot;&gt;#6b7280&lt;/<span class="x-t">item</span>&gt;
+        &lt;<span class="x-t">item</span> name=&quot;android:textSize&quot;&gt;13sp&lt;/<span class="x-t">item</span>&gt;
+        &lt;<span class="x-t">item</span> name=&quot;android:textStyle&quot;&gt;bold&lt;/<span class="x-t">item</span>&gt;
+    &lt;/<span class="x-t">style</span>&gt;
+
+    &lt;<span class="x-t">style</span> name=&quot;FormInput&quot;&gt;
+        &lt;<span class="x-t">item</span> name=&quot;android:layout_width&quot;&gt;match_parent&lt;/<span class="x-t">item</span>&gt;
+        &lt;<span class="x-t">item</span> name=&quot;android:layout_height&quot;&gt;wrap_content&lt;/<span class="x-t">item</span>&gt;
+        &lt;<span class="x-t">item</span> name=&quot;android:background&quot;&gt;@drawable/bg_input&lt;/<span class="x-t">item</span>&gt;
+        &lt;<span class="x-t">item</span> name=&quot;android:padding&quot;&gt;12dp&lt;/<span class="x-t">item</span>&gt;
+        &lt;<span class="x-t">item</span> name=&quot;android:textColor&quot;&gt;@color/ink&lt;/<span class="x-t">item</span>&gt;
+        &lt;<span class="x-t">item</span> name=&quot;android:textSize&quot;&gt;15sp&lt;/<span class="x-t">item</span>&gt;
+        &lt;<span class="x-t">item</span> name=&quot;android:minHeight&quot;&gt;44dp&lt;/<span class="x-t">item</span>&gt;
+    &lt;/<span class="x-t">style</span>&gt;
+
+    &lt;<span class="x-t">style</span> name=&quot;RadioDot&quot;&gt;
+        &lt;<span class="x-t">item</span> name=&quot;android:layout_width&quot;&gt;18dp&lt;/<span class="x-t">item</span>&gt;
+        &lt;<span class="x-t">item</span> name=&quot;android:layout_height&quot;&gt;18dp&lt;/<span class="x-t">item</span>&gt;
+        &lt;<span class="x-t">item</span> name=&quot;android:background&quot;&gt;@drawable/bg_radio&lt;/<span class="x-t">item</span>&gt;
+    &lt;/<span class="x-t">style</span>&gt;
+
+    &lt;<span class="x-t">style</span> name=&quot;SettingRow&quot;&gt;
+        &lt;<span class="x-t">item</span> name=&quot;android:layout_width&quot;&gt;match_parent&lt;/<span class="x-t">item</span>&gt;
+        &lt;<span class="x-t">item</span> name=&quot;android:layout_height&quot;&gt;wrap_content&lt;/<span class="x-t">item</span>&gt;
+        &lt;<span class="x-t">item</span> name=&quot;android:orientation&quot;&gt;horizontal&lt;/<span class="x-t">item</span>&gt;
+        &lt;<span class="x-t">item</span> name=&quot;android:gravity&quot;&gt;center_vertical&lt;/<span class="x-t">item</span>&gt;
+        &lt;<span class="x-t">item</span> name=&quot;android:padding&quot;&gt;15dp&lt;/<span class="x-t">item</span>&gt;
+    &lt;/<span class="x-t">style</span>&gt;
+&lt;/<span class="x-t">resources</span>&gt;
+</code></pre></div><div class="xcard"><h3>app/src/main/res/values/strings.xml<small>← 对应上方界面</small></h3><pre><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;<span class="x-t">resources</span>&gt;
+    &lt;<span class="x-t">string</span> name=&quot;app_name&quot;&gt;签到提醒&lt;/<span class="x-t">string</span>&gt;
+    &lt;<span class="x-t">string</span> name=&quot;empty_today&quot;&gt;还没有任务，点右上角 ＋ 添加&lt;/<span class="x-t">string</span>&gt;
+    &lt;<span class="x-t">string</span> name=&quot;add_task&quot;&gt;新增任务&lt;/<span class="x-t">string</span>&gt;
+&lt;/<span class="x-t">resources</span>&gt;
+</code></pre></div><div class="xcard"><h3>app/src/main/res/drawable/bg_progress.xml<small>← 对应上方界面</small></h3><pre><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;<span class="x-t">shape</span> xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; android:shape=&quot;rectangle&quot;&gt;
+    &lt;<span class="x-t">gradient</span> android:startColor=&quot;#7DB4FF&quot; android:endColor=&quot;#5B8DFF&quot; android:angle=&quot;315&quot; /&gt;
+    &lt;<span class="x-t">corners</span> android:radius=&quot;18dp&quot; /&gt;
+&lt;/<span class="x-t">shape</span>&gt;
+</code></pre></div><div class="xcard"><h3>app/src/main/res/drawable/bg_day_chip.xml<small>← 对应上方界面</small></h3><pre><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+<span class="x-c">&lt;!-- 星期胶囊 / 日期格子：未选中=浅灰 #F2F3F5 + 深灰字；选中=实心橙 #FF6A3C + 白字 --&gt;</span>
+&lt;<span class="x-t">selector</span> xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;&gt;
+    &lt;<span class="x-t">item</span> android:state_selected=&quot;true&quot;&gt;
+        &lt;<span class="x-t">shape</span> android:shape=&quot;rectangle&quot;&gt;
+            &lt;<span class="x-t">solid</span> android:color=&quot;@color/brand_orange&quot; /&gt;
+            &lt;<span class="x-t">corners</span> android:radius=&quot;10dp&quot; /&gt;
+            &lt;<span class="x-t">stroke</span> android:width=&quot;1.5dp&quot; android:color=&quot;@color/brand_orange&quot; /&gt;
+        &lt;/<span class="x-t">shape</span>&gt;
+    &lt;/<span class="x-t">item</span>&gt;
+    &lt;<span class="x-t">item</span>&gt;
+        &lt;<span class="x-t">shape</span> android:shape=&quot;rectangle&quot;&gt;
+            &lt;<span class="x-t">solid</span> android:color=&quot;@color/chip_gray&quot; /&gt;
+            &lt;<span class="x-t">corners</span> android:radius=&quot;10dp&quot; /&gt;
+            &lt;<span class="x-t">stroke</span> android:width=&quot;1.5dp&quot; android:color=&quot;@android:color/transparent&quot; /&gt;
+        &lt;/<span class="x-t">shape</span>&gt;
+    &lt;/<span class="x-t">item</span>&gt;
+&lt;/<span class="x-t">selector</span>&gt;
+</code></pre></div><div class="xcard"><h3>app/src/main/res/drawable/bg_day_chip_today.xml<small>← 对应上方界面</small></h3><pre><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+<span class="x-c">&lt;!-- 今天那一格：主色描边 + 底部小圆点（用 layer-list 叠加描边与圆点） --&gt;</span>
+&lt;<span class="x-t">layer-list</span> xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;&gt;
+    <span class="x-c">&lt;!-- 背景边框 --&gt;</span>
+    &lt;<span class="x-t">item</span>&gt;
+        &lt;<span class="x-t">shape</span> android:shape=&quot;rectangle&quot;&gt;
+            &lt;<span class="x-t">solid</span> android:color=&quot;@color/chip_gray&quot; /&gt;
+            &lt;<span class="x-t">corners</span> android:radius=&quot;10dp&quot; /&gt;
+            &lt;<span class="x-t">stroke</span> android:width=&quot;2dp&quot; android:color=&quot;@color/brand_orange&quot; /&gt;
+        &lt;/<span class="x-t">shape</span>&gt;
+    &lt;/<span class="x-t">item</span>&gt;
+    <span class="x-c">&lt;!-- 底部小圆点 --&gt;</span>
+    &lt;<span class="x-t">item</span> android:bottom=&quot;5dp&quot; android:left=&quot;0dp&quot; android:right=&quot;0dp&quot;&gt;
+        &lt;<span class="x-t">shape</span> android:shape=&quot;oval&quot;&gt;
+            &lt;<span class="x-t">size</span> android:width=&quot;5dp&quot; android:height=&quot;5dp&quot; /&gt;
+            &lt;<span class="x-t">solid</span> android:color=&quot;@color/brand_orange&quot; /&gt;
+        &lt;/<span class="x-t">shape</span>&gt;
+    &lt;/<span class="x-t">item</span>&gt;
+&lt;/<span class="x-t">layer-list</span>&gt;
+</code></pre></div></div></body>
+</html>

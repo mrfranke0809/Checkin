@@ -1,5 +1,6 @@
 package com.checkin.app.ui
 
+import android.animation.ObjectAnimator
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -8,60 +9,102 @@ import androidx.recyclerview.widget.RecyclerView
 import com.checkin.app.R
 import com.checkin.app.model.CheckinTask
 import com.checkin.app.util.ScheduleUtil
-import com.google.android.material.button.MaterialButton
+
+sealed class Row {
+    data class Header(val name: String, val progressText: String, val done: Boolean, val dotColor: Int) : Row()
+    data class TaskRow(val task: CheckinTask, val done: Boolean) : Row()
+}
 
 class TaskAdapter(
     private val onCheckin: (CheckinTask) -> Unit,
-    private val onLaunch: (CheckinTask) -> Unit,
-    private val onEdit: (CheckinTask) -> Unit
-) : RecyclerView.Adapter<TaskAdapter.TaskViewHolder>() {
+    private val onMenu: (CheckinTask) -> Unit
+) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
-    private val tasks = mutableListOf<CheckinTask>()
+    private val rows = mutableListOf<Row>()
 
-    fun update(newList: List<CheckinTask>) {
-        tasks.clear()
-        tasks.addAll(newList)
+    fun update(newRows: List<Row>) {
+        rows.clear()
+        rows.addAll(newRows)
         notifyDataSetChanged()
     }
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TaskViewHolder {
-        val view = LayoutInflater.from(parent.context).inflate(R.layout.item_task, parent, false)
-        return TaskViewHolder(view)
+    override fun getItemViewType(position: Int): Int = when (rows[position]) {
+        is Row.Header -> 0
+        is Row.TaskRow -> 1
     }
 
-    override fun onBindViewHolder(holder: TaskViewHolder, position: Int) {
-        holder.bind(tasks[position])
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+        val inflater = LayoutInflater.from(parent.context)
+        return if (viewType == 0) {
+            HeaderVH(inflater.inflate(R.layout.item_group_header, parent, false))
+        } else {
+            TaskVH(inflater.inflate(R.layout.item_task, parent, false))
+        }
     }
 
-    override fun getItemCount(): Int = tasks.size
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+        when (val row = rows[position]) {
+            is Row.Header -> (holder as HeaderVH).bind(row)
+            is Row.TaskRow -> (holder as TaskVH).bind(row)
+        }
+    }
 
-    inner class TaskViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        private val nameView: TextView = itemView.findViewById(R.id.tvTaskName)
-        private val noteView: TextView = itemView.findViewById(R.id.tvTaskNote)
-        private val timeView: TextView = itemView.findViewById(R.id.tvTaskTime)
-        private val checkinButton: MaterialButton = itemView.findViewById(R.id.btnCheckin)
-        private val launchButton: MaterialButton = itemView.findViewById(R.id.btnLaunch)
+    override fun getItemCount(): Int = rows.size
 
-        fun bind(task: CheckinTask) {
-            nameView.text = task.name
-            if (task.note.isBlank()) {
-                noteView.visibility = View.GONE
+    inner class HeaderVH(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        private val name = itemView.findViewById<TextView>(R.id.ghName)
+        private val prog = itemView.findViewById<TextView>(R.id.ghProgress)
+        private val dot = itemView.findViewById<View>(R.id.ghDot)
+        fun bind(row: Row.Header) {
+            name.text = row.name
+            prog.text = row.progressText
+            prog.setTextColor(
+                if (row.done) itemView.context.getColor(R.color.brand_green)
+                else itemView.context.getColor(R.color.gray_text)
+            )
+            dot.background = IconRender.rounded(row.dotColor)
+        }
+    }
+
+    inner class TaskVH(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        private val icon = itemView.findViewById<TextView>(R.id.taskIcon)
+        private val name = itemView.findViewById<TextView>(R.id.taskName)
+        private val meta = itemView.findViewById<TextView>(R.id.taskMeta)
+        private val btn = itemView.findViewById<TextView>(R.id.btnCheckin)
+        private val stamp = itemView.findViewById<TextView>(R.id.taskStamp)
+
+        fun bind(row: Row.TaskRow) {
+            val task = row.task
+            IconRender.apply(icon, task)
+            name.text = task.name
+            meta.text = listOf(task.scheduleLabel, task.reward.label)
+                .filter { it.isNotBlank() }.joinToString(" · ")
+
+            if (row.done) {
+                btn.visibility = View.GONE
+                stamp.visibility = View.VISIBLE
+                meta.visibility = View.GONE
             } else {
-                noteView.text = task.note
-                noteView.visibility = View.VISIBLE
+                btn.visibility = View.VISIBLE
+                stamp.visibility = View.GONE
+                meta.visibility = View.VISIBLE
             }
-            timeView.text = task.timeOfDay
 
-            val done = task.isDoneToday(ScheduleUtil.today())
-            checkinButton.isEnabled = !done
-            checkinButton.text = if (done) "已完成" else "打卡"
-
-            checkinButton.setOnClickListener { onCheckin(task) }
-            launchButton.setOnClickListener { onLaunch(task) }
+            btn.setOnClickListener { view ->
+                bounce(view)
+                onCheckin(task)
+            }
+            // 点击卡片主体打开操作菜单
+            itemView.setOnClickListener { onMenu(task) }
             itemView.setOnLongClickListener {
-                onEdit(task)
+                onMenu(task)
                 true
             }
         }
+    }
+
+    private fun bounce(view: View) {
+        ObjectAnimator.ofFloat(view, "scaleX", 1f, 0.9f, 1f).setDuration(150).start()
+        ObjectAnimator.ofFloat(view, "scaleY", 1f, 0.9f, 1f).setDuration(150).start()
     }
 }

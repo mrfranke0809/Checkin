@@ -1,0 +1,760 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>签到提醒 · XML 布局源码</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC",sans-serif;background:#0f1420;color:#c9d4e3}
+header{padding:20px 26px;background:#151c2c;border-bottom:1px solid #263049;position:sticky;top:0;z-index:9}
+header h1{margin:0;font-size:19px;color:#fff}header p{margin:6px 0 0;font-size:13px;color:#8ea0bd}
+.wrap{max-width:1000px;margin:0 auto;padding:22px}
+section{background:#131a28;border:1px solid #263049;border-radius:12px;margin-bottom:22px;overflow:hidden}
+h2{margin:0;padding:12px 18px;font-size:14px;background:#1b2438;color:#7db4ff;border-bottom:1px solid #263049;font-family:monospace}
+pre{margin:0;padding:16px 18px;overflow-x:auto;font:12.5px/1.65 "SFMono-Regular",Consolas,monospace}
+.t{color:#7ee0c0}.a{color:#e5c07b}.v{color:#ce9178}.c{color:#6a7a94;font-style:italic}
+</style></head><body><header><h1>签到提醒 · Android XML 布局源码</h1>
+<p>以下是最终界面用到的全部布局与样式 XML。确认后我会据此补齐 Kotlin 逻辑并构建 APK。要点：星期胶囊/日期格子 selector 见 bg_day_chip.xml，今天描边圆点见 bg_day_chip_today.xml。</p></header>
+<div class="wrap"><section><h2>app/src/main/res/layout/activity_main.xml</h2><pre><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;</span>
+<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;LinearLayout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;
+    android:id=&quot;@+id/rootView&quot;
+    android:layout_width=&quot;match_parent&quot;
+    android:layout_height=&quot;match_parent&quot;
+    android:orientation=&quot;vertical&quot;
+    android:background=&quot;@color/page_bg&quot;&gt;</span>
+
+    <span <span class="a">class</span>=<span class="v">"c"</span>>&lt;!-- 顶栏 --&gt;</span></span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;LinearLayout
+        android:layout_width=&quot;match_parent&quot;
+        android:layout_height=&quot;56dp&quot;
+        android:gravity=&quot;center_vertical&quot;
+        android:paddingStart=&quot;16dp&quot;
+        android:paddingEnd=&quot;12dp&quot;
+        android:orientation=&quot;horizontal&quot;&gt;</span>
+
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView
+            android:layout_width=&quot;0dp&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:layout_weight=&quot;1&quot;
+            android:text=&quot;@string/app_name&quot;
+            android:textSize=&quot;20sp&quot;
+            android:textStyle=&quot;bold&quot;
+            android:textColor=&quot;@color/ink&quot; /&gt;</span>
+
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView
+            android:id=&quot;@+id/btnSettings&quot;
+            android:layout_width=&quot;40dp&quot;
+            android:layout_height=&quot;40dp&quot;
+            android:gravity=&quot;center&quot;
+            android:text=&quot;⚙&quot;
+            android:textSize=&quot;22sp&quot;
+            android:textColor=&quot;#374151&quot;
+            android:background=&quot;?attr/selectableItemBackgroundBorderless&quot; /&gt;</span>
+
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView
+            android:id=&quot;@+id/btnAdd&quot;
+            android:layout_width=&quot;40dp&quot;
+            android:layout_height=&quot;40dp&quot;
+            android:layout_marginStart=&quot;4dp&quot;
+            android:gravity=&quot;center&quot;
+            android:text=&quot;＋&quot;
+            android:textSize=&quot;24sp&quot;
+            android:textStyle=&quot;bold&quot;
+            android:textColor=&quot;@color/white&quot;
+            android:background=&quot;@drawable/bg_add_button&quot; /&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/LinearLayout&gt;</span>
+
+    <span <span class="a">class</span>=<span class="v">"c"</span>>&lt;!-- 进度卡 --&gt;</span></span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;LinearLayout
+        android:layout_width=&quot;match_parent&quot;
+        android:layout_height=&quot;wrap_content&quot;
+        android:layout_marginStart=&quot;14dp&quot;
+        android:layout_marginEnd=&quot;14dp&quot;
+        android:layout_marginTop=&quot;2dp&quot;
+        android:layout_marginBottom=&quot;10dp&quot;
+        android:background=&quot;@drawable/bg_progress&quot;
+        android:padding=&quot;16dp&quot;
+        android:gravity=&quot;center_vertical&quot;
+        android:orientation=&quot;horizontal&quot;&gt;</span>
+
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;LinearLayout
+            android:layout_width=&quot;0dp&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:layout_weight=&quot;1&quot;
+            android:orientation=&quot;vertical&quot;&gt;</span>
+
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView
+                android:id=&quot;@+id/tvTodayDate&quot;
+                android:layout_width=&quot;wrap_content&quot;
+                android:layout_height=&quot;wrap_content&quot;
+                android:text=&quot;今日&quot;
+                android:textSize=&quot;13sp&quot;
+                android:textColor=&quot;#E6FFFFFF&quot; /&gt;</span>
+
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView
+                android:id=&quot;@+id/tvTodoCount&quot;
+                android:layout_width=&quot;wrap_content&quot;
+                android:layout_height=&quot;wrap_content&quot;
+                android:layout_marginTop=&quot;2dp&quot;
+                android:text=&quot;0&quot;
+                android:textSize=&quot;26sp&quot;
+                android:textStyle=&quot;bold&quot;
+                android:textColor=&quot;@color/white&quot; /&gt;</span>
+
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView
+                android:layout_width=&quot;wrap_content&quot;
+                android:layout_height=&quot;wrap_content&quot;
+                android:text=&quot;项待签到&quot;
+                android:textSize=&quot;13sp&quot;
+                android:textColor=&quot;#E6FFFFFF&quot; /&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/LinearLayout&gt;</span>
+
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;LinearLayout
+            android:layout_width=&quot;wrap_content&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:orientation=&quot;vertical&quot;
+            android:gravity=&quot;center&quot;&gt;</span>
+
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView
+                android:layout_width=&quot;wrap_content&quot;
+                android:layout_height=&quot;wrap_content&quot;
+                android:text=&quot;今日进度&quot;
+                android:textSize=&quot;12sp&quot;
+                android:textColor=&quot;#E6FFFFFF&quot; /&gt;</span>
+
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;com.checkin.app.ui.RingProgressView
+                android:id=&quot;@+id/ringProgress&quot;
+                android:layout_width=&quot;52dp&quot;
+                android:layout_height=&quot;52dp&quot;
+                android:layout_marginTop=&quot;4dp&quot; /&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/LinearLayout&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/LinearLayout&gt;</span>
+
+    <span <span class="a">class</span>=<span class="v">"c"</span>>&lt;!-- 分组切换栏 --&gt;</span></span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;HorizontalScrollView
+        android:layout_width=&quot;match_parent&quot;
+        android:layout_height=&quot;wrap_content&quot;
+        android:scrollbars=&quot;none&quot;
+        android:paddingStart=&quot;14dp&quot;
+        android:paddingEnd=&quot;14dp&quot;
+        android:layout_marginBottom=&quot;6dp&quot;&gt;</span>
+
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;LinearLayout
+            android:id=&quot;@+id/groupBar&quot;
+            android:layout_width=&quot;wrap_content&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:orientation=&quot;horizontal&quot; /&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/HorizontalScrollView&gt;</span>
+
+    <span <span class="a">class</span>=<span class="v">"c"</span>>&lt;!-- 列表 --&gt;</span></span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;FrameLayout
+        android:layout_width=&quot;match_parent&quot;
+        android:layout_height=&quot;0dp&quot;
+        android:layout_weight=&quot;1&quot;&gt;</span>
+
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;androidx.recyclerview.widget.RecyclerView
+            android:id=&quot;@+id/recyclerView&quot;
+            android:layout_width=&quot;match_parent&quot;
+            android:layout_height=&quot;match_parent&quot;
+            android:clipToPadding=&quot;false&quot;
+            android:paddingBottom=&quot;24dp&quot; /&gt;</span>
+
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView
+            android:id=&quot;@+id/emptyView&quot;
+            android:layout_width=&quot;match_parent&quot;
+            android:layout_height=&quot;match_parent&quot;
+            android:gravity=&quot;center&quot;
+            android:text=&quot;@string/empty_today&quot;
+            android:textSize=&quot;14sp&quot;
+            android:textColor=&quot;#9aa3af&quot;
+            android:visibility=&quot;gone&quot; /&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/FrameLayout&gt;</span>
+
+<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/LinearLayout&gt;</span>
+</code></pre></section><section><h2>app/src/main/res/layout/item_task.xml</h2><pre><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;</span>
+<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;LinearLayout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;
+    android:id=&quot;@+id/cardRoot&quot;
+    android:layout_width=&quot;match_parent&quot;
+    android:layout_height=&quot;wrap_content&quot;
+    android:layout_marginBottom=&quot;9dp&quot;
+    android:background=&quot;@drawable/bg_card&quot;
+    android:gravity=&quot;center_vertical&quot;
+    android:minHeight=&quot;72dp&quot;
+    android:orientation=&quot;horizontal&quot;
+    android:paddingStart=&quot;14dp&quot;
+    android:paddingEnd=&quot;14dp&quot;
+    android:paddingTop=&quot;11dp&quot;
+    android:paddingBottom=&quot;11dp&quot;&gt;</span>
+
+    <span <span class="a">class</span>=<span class="v">"c"</span>>&lt;!-- 图标：代码动态设置背景色与文字 --&gt;</span></span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView
+        android:id=&quot;@+id/taskIcon&quot;
+        android:layout_width=&quot;40dp&quot;
+        android:layout_height=&quot;40dp&quot;
+        android:gravity=&quot;center&quot;
+        android:textColor=&quot;@color/white&quot;
+        android:textSize=&quot;15sp&quot;
+        android:textStyle=&quot;bold&quot; /&gt;</span>
+
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;LinearLayout
+        android:layout_width=&quot;0dp&quot;
+        android:layout_height=&quot;wrap_content&quot;
+        android:layout_marginStart=&quot;12dp&quot;
+        android:layout_weight=&quot;1&quot;
+        android:orientation=&quot;vertical&quot;&gt;</span>
+
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView
+            android:id=&quot;@+id/taskName&quot;
+            android:layout_width=&quot;match_parent&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:ellipsize=&quot;end&quot;
+            android:maxLines=&quot;1&quot;
+            android:textColor=&quot;@color/ink&quot;
+            android:textSize=&quot;15sp&quot;
+            android:textStyle=&quot;bold&quot; /&gt;</span>
+
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView
+            android:id=&quot;@+id/taskMeta&quot;
+            android:layout_width=&quot;match_parent&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:layout_marginTop=&quot;3dp&quot;
+            android:textColor=&quot;@color/gray_text&quot;
+            android:textSize=&quot;12sp&quot; /&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/LinearLayout&gt;</span>
+
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView
+        android:id=&quot;@+id/btnCheckin&quot;
+        android:layout_width=&quot;wrap_content&quot;
+        android:layout_height=&quot;wrap_content&quot;
+        android:layout_marginStart=&quot;10dp&quot;
+        android:background=&quot;@drawable/bg_btn_todo&quot;
+        android:gravity=&quot;center&quot;
+        android:minWidth=&quot;76dp&quot;
+        android:paddingStart=&quot;16dp&quot;
+        android:paddingEnd=&quot;16dp&quot;
+        android:paddingTop=&quot;8dp&quot;
+        android:paddingBottom=&quot;8dp&quot;
+        android:text=&quot;去签到&quot;
+        android:textColor=&quot;@color/white&quot;
+        android:textSize=&quot;14sp&quot;
+        android:textStyle=&quot;bold&quot; /&gt;</span>
+
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView
+        android:id=&quot;@+id/taskStamp&quot;
+        android:layout_width=&quot;wrap_content&quot;
+        android:layout_height=&quot;wrap_content&quot;
+        android:layout_marginStart=&quot;10dp&quot;
+        android:text=&quot;已签到 ✓&quot;
+        android:textColor=&quot;@color/brand_green&quot;
+        android:textSize=&quot;14sp&quot;
+        android:textStyle=&quot;bold&quot;
+        android:visibility=&quot;gone&quot; /&gt;</span>
+<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/LinearLayout&gt;</span>
+</code></pre></section><section><h2>app/src/main/res/layout/item_group_header.xml</h2><pre><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;</span>
+<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;LinearLayout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;
+    android:layout_width=&quot;match_parent&quot;
+    android:layout_height=&quot;wrap_content&quot;
+    android:orientation=&quot;horizontal&quot;
+    android:gravity=&quot;center_vertical&quot;
+    android:paddingStart=&quot;16dp&quot;
+    android:paddingEnd=&quot;16dp&quot;
+    android:paddingTop=&quot;10dp&quot;
+    android:paddingBottom=&quot;6dp&quot;&gt;</span>
+
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;View
+        android:id=&quot;@+id/ghDot&quot;
+        android:layout_width=&quot;8dp&quot;
+        android:layout_height=&quot;8dp&quot;
+        android:background=&quot;@drawable/bg_dot_blue&quot; /&gt;</span>
+
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView
+        android:id=&quot;@+id/ghName&quot;
+        android:layout_width=&quot;0dp&quot;
+        android:layout_height=&quot;wrap_content&quot;
+        android:layout_weight=&quot;1&quot;
+        android:layout_marginStart=&quot;7dp&quot;
+        android:textSize=&quot;13sp&quot;
+        android:textStyle=&quot;bold&quot;
+        android:textColor=&quot;#6b7280&quot; /&gt;</span>
+
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView
+        android:id=&quot;@+id/ghProgress&quot;
+        android:layout_width=&quot;wrap_content&quot;
+        android:layout_height=&quot;wrap_content&quot;
+        android:textSize=&quot;13sp&quot;
+        android:textStyle=&quot;bold&quot;
+        android:textColor=&quot;#9aa3af&quot; /&gt;</span>
+<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/LinearLayout&gt;</span>
+</code></pre></section><section><h2>app/src/main/res/layout/activity_edit.xml</h2><pre><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;</span>
+<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;LinearLayout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;
+    android:layout_width=&quot;match_parent&quot;
+    android:layout_height=&quot;match_parent&quot;
+    android:background=&quot;@color/page_bg&quot;
+    android:orientation=&quot;vertical&quot;&gt;</span>
+
+    <span <span class="a">class</span>=<span class="v">"c"</span>>&lt;!-- 顶栏 --&gt;</span></span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;LinearLayout
+        android:layout_width=&quot;match_parent&quot;
+        android:layout_height=&quot;56dp&quot;
+        android:gravity=&quot;center_vertical&quot;
+        android:orientation=&quot;horizontal&quot;
+        android:paddingStart=&quot;12dp&quot;
+        android:paddingEnd=&quot;12dp&quot;&gt;</span>
+
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView
+            android:id=&quot;@+id/btnBack&quot;
+            android:layout_width=&quot;40dp&quot;
+            android:layout_height=&quot;40dp&quot;
+            android:gravity=&quot;center&quot;
+            android:text=&quot;‹&quot;
+            android:textSize=&quot;28sp&quot;
+            android:textColor=&quot;#374151&quot; /&gt;</span>
+
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView
+            android:id=&quot;@+id/tvEditTitle&quot;
+            android:layout_width=&quot;0dp&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:layout_weight=&quot;1&quot;
+            android:gravity=&quot;center&quot;
+            android:text=&quot;新增任务&quot;
+            android:textSize=&quot;18sp&quot;
+            android:textStyle=&quot;bold&quot;
+            android:textColor=&quot;@color/ink&quot; /&gt;</span>
+
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;View android:layout_width=&quot;40dp&quot; android:layout_height=&quot;40dp&quot; /&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/LinearLayout&gt;</span>
+
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;ScrollView
+        android:layout_width=&quot;match_parent&quot;
+        android:layout_height=&quot;0dp&quot;
+        android:layout_weight=&quot;1&quot;&gt;</span>
+
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;LinearLayout
+            android:layout_width=&quot;match_parent&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:orientation=&quot;vertical&quot;
+            android:paddingStart=&quot;16dp&quot;
+            android:paddingEnd=&quot;16dp&quot;
+            android:paddingBottom=&quot;16dp&quot;&gt;</span>
+
+            <span <span class="a">class</span>=<span class="v">"c"</span>>&lt;!-- 图标 --&gt;</span></span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView style=&quot;@style/FormLabel&quot; android:text=&quot;图标&quot; /&gt;</span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;GridView
+                android:id=&quot;@+id/iconGrid&quot;
+                android:layout_width=&quot;match_parent&quot;
+                android:layout_height=&quot;wrap_content&quot;
+                android:numColumns=&quot;7&quot;
+                android:horizontalSpacing=&quot;9dp&quot;
+                android:verticalSpacing=&quot;9dp&quot;
+                android:scrollbars=&quot;none&quot; /&gt;</span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView
+                android:id=&quot;@+id/btnPickImage&quot;
+                android:layout_width=&quot;match_parent&quot;
+                android:layout_height=&quot;wrap_content&quot;
+                android:layout_marginTop=&quot;10dp&quot;
+                android:background=&quot;@drawable/bg_upload&quot;
+                android:gravity=&quot;center&quot;
+                android:padding=&quot;12dp&quot;
+                android:text=&quot;📷 从相册选择图片&quot;
+                android:textColor=&quot;#6b7280&quot;
+                android:textSize=&quot;14sp&quot; /&gt;</span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;ImageView
+                android:id=&quot;@+id/imagePreview&quot;
+                android:layout_width=&quot;56dp&quot;
+                android:layout_height=&quot;56dp&quot;
+                android:layout_gravity=&quot;center_horizontal&quot;
+                android:layout_marginTop=&quot;10dp&quot;
+                android:visibility=&quot;gone&quot; /&gt;</span>
+
+            <span <span class="a">class</span>=<span class="v">"c"</span>>&lt;!-- 任务名称 --&gt;</span></span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView style=&quot;@style/FormLabel&quot; android:text=&quot;任务名称 *&quot; /&gt;</span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;EditText
+                android:id=&quot;@+id/etName&quot;
+                style=&quot;@style/FormInput&quot;
+                android:hint=&quot;如：支付宝会员积分签到&quot; /&gt;</span>
+
+            <span <span class="a">class</span>=<span class="v">"c"</span>>&lt;!-- 所属平台 --&gt;</span></span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView style=&quot;@style/FormLabel&quot; android:text=&quot;所属平台&quot; /&gt;</span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;EditText
+                android:id=&quot;@+id/etPlatform&quot;
+                style=&quot;@style/FormInput&quot;
+                android:hint=&quot;如：支付宝&quot; /&gt;</span>
+
+            <span <span class="a">class</span>=<span class="v">"c"</span>>&lt;!-- 奖励类型 --&gt;</span></span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView style=&quot;@style/FormLabel&quot; android:text=&quot;奖励类型&quot; /&gt;</span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;LinearLayout
+                android:id=&quot;@+id/rewardBar&quot;
+                android:layout_width=&quot;match_parent&quot;
+                android:layout_height=&quot;wrap_content&quot;
+                android:orientation=&quot;horizontal&quot; /&gt;</span>
+
+            <span <span class="a">class</span>=<span class="v">"c"</span>>&lt;!-- 签到频率 --&gt;</span></span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView style=&quot;@style/FormLabel&quot; android:text=&quot;签到频率&quot; /&gt;</span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;LinearLayout
+                android:id=&quot;@+id/freqBar&quot;
+                android:layout_width=&quot;match_parent&quot;
+                android:layout_height=&quot;wrap_content&quot;
+                android:orientation=&quot;horizontal&quot; /&gt;</span>
+
+            <span <span class="a">class</span>=<span class="v">"c"</span>>&lt;!-- 星期（可多选） --&gt;</span></span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;LinearLayout
+                android:id=&quot;@+id/weekWrap&quot;
+                android:layout_width=&quot;match_parent&quot;
+                android:layout_height=&quot;wrap_content&quot;
+                android:orientation=&quot;vertical&quot;
+                android:visibility=&quot;gone&quot;&gt;</span>
+                <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView style=&quot;@style/FormLabel&quot; android:text=&quot;选择星期（可多选）&quot; /&gt;</span>
+                <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;LinearLayout
+                    android:id=&quot;@+id/weekBar&quot;
+                    android:layout_width=&quot;match_parent&quot;
+                    android:layout_height=&quot;wrap_content&quot;
+                    android:orientation=&quot;horizontal&quot; /&gt;</span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/LinearLayout&gt;</span>
+
+            <span <span class="a">class</span>=<span class="v">"c"</span>>&lt;!-- 每月日期（可多选） --&gt;</span></span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;LinearLayout
+                android:id=&quot;@+id/monthWrap&quot;
+                android:layout_width=&quot;match_parent&quot;
+                android:layout_height=&quot;wrap_content&quot;
+                android:orientation=&quot;vertical&quot;
+                android:visibility=&quot;gone&quot;&gt;</span>
+                <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView style=&quot;@style/FormLabel&quot; android:text=&quot;选择日期（可多选）&quot; /&gt;</span>
+                <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;GridView
+                    android:id=&quot;@+id/monthGrid&quot;
+                    android:layout_width=&quot;match_parent&quot;
+                    android:layout_height=&quot;wrap_content&quot;
+                    android:numColumns=&quot;7&quot;
+                    android:horizontalSpacing=&quot;6dp&quot;
+                    android:verticalSpacing=&quot;6dp&quot;
+                    android:scrollbars=&quot;none&quot; /&gt;</span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/LinearLayout&gt;</span>
+
+            <span <span class="a">class</span>=<span class="v">"c"</span>>&lt;!-- 提醒时间 --&gt;</span></span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView style=&quot;@style/FormLabel&quot; android:text=&quot;提醒时间&quot; /&gt;</span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;LinearLayout
+                android:id=&quot;@+id/timeFree&quot;
+                android:layout_width=&quot;match_parent&quot;
+                android:layout_height=&quot;wrap_content&quot;
+                android:background=&quot;@drawable/bg_time_opt&quot;
+                android:gravity=&quot;center_vertical&quot;
+                android:orientation=&quot;horizontal&quot;
+                android:padding=&quot;12dp&quot;&gt;</span>
+                <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;View android:id=&quot;@+id/radioFree&quot; style=&quot;@style/RadioDot&quot; /&gt;</span>
+                <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot;
+                    android:layout_marginStart=&quot;10dp&quot; android:text=&quot;不限制时间&quot;
+                    android:textColor=&quot;#374151&quot; android:textSize=&quot;14sp&quot; /&gt;</span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/LinearLayout&gt;</span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;LinearLayout
+                android:id=&quot;@+id/timeFix&quot;
+                android:layout_width=&quot;match_parent&quot;
+                android:layout_height=&quot;wrap_content&quot;
+                android:layout_marginTop=&quot;8dp&quot;
+                android:background=&quot;@drawable/bg_time_opt&quot;
+                android:gravity=&quot;center_vertical&quot;
+                android:orientation=&quot;horizontal&quot;
+                android:padding=&quot;12dp&quot;&gt;</span>
+                <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;View android:id=&quot;@+id/radioFix&quot; style=&quot;@style/RadioDot&quot; /&gt;</span>
+                <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot;
+                    android:layout_marginStart=&quot;10dp&quot; android:text=&quot;指定时间&quot;
+                    android:textColor=&quot;#374151&quot; android:textSize=&quot;14sp&quot; /&gt;</span>
+                <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView
+                    android:id=&quot;@+id/tvTime&quot;
+                    android:layout_width=&quot;wrap_content&quot;
+                    android:layout_height=&quot;wrap_content&quot;
+                    android:layout_marginStart=&quot;8dp&quot;
+                    android:text=&quot;09:00&quot;
+                    android:textColor=&quot;@color/brand_orange&quot;
+                    android:textSize=&quot;14sp&quot;
+                    android:textStyle=&quot;bold&quot; /&gt;</span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/LinearLayout&gt;</span>
+
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView
+                android:id=&quot;@+id/tvFreqPreview&quot;
+                android:layout_width=&quot;match_parent&quot;
+                android:layout_height=&quot;wrap_content&quot;
+                android:layout_marginTop=&quot;10dp&quot;
+                android:gravity=&quot;center&quot;
+                android:text=&quot;预览：每天&quot;
+                android:textColor=&quot;#9aa3ad&quot;
+                android:textSize=&quot;12sp&quot; /&gt;</span>
+
+            <span <span class="a">class</span>=<span class="v">"c"</span>>&lt;!-- 跳转方式 --&gt;</span></span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView style=&quot;@style/FormLabel&quot; android:text=&quot;跳转方式&quot; /&gt;</span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;Spinner
+                android:id=&quot;@+id/spStrategy&quot;
+                android:layout_width=&quot;match_parent&quot;
+                android:layout_height=&quot;48dp&quot;
+                android:background=&quot;@drawable/bg_input&quot; /&gt;</span>
+
+            <span <span class="a">class</span>=<span class="v">"c"</span>>&lt;!-- 链接 --&gt;</span></span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView style=&quot;@style/FormLabel&quot; android:text=&quot;链接地址 *&quot; /&gt;</span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;EditText android:id=&quot;@+id/etLink&quot; style=&quot;@style/FormInput&quot; android:hint=&quot;alipays://... 或 https://...&quot; /&gt;</span>
+
+            <span <span class="a">class</span>=<span class="v">"c"</span>>&lt;!-- 备用链接 --&gt;</span></span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView style=&quot;@style/FormLabel&quot; android:text=&quot;备用链接（H5兜底）&quot; /&gt;</span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;EditText android:id=&quot;@+id/etBackup&quot; style=&quot;@style/FormInput&quot; android:hint=&quot;https://...&quot; /&gt;</span>
+
+            <span <span class="a">class</span>=<span class="v">"c"</span>>&lt;!-- 包名 --&gt;</span></span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView style=&quot;@style/FormLabel&quot; android:text=&quot;应用包名&quot; /&gt;</span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;EditText android:id=&quot;@+id/etPackage&quot; style=&quot;@style/FormInput&quot; android:hint=&quot;com.eg.android.AlipayGphone&quot; /&gt;</span>
+
+            <span <span class="a">class</span>=<span class="v">"c"</span>>&lt;!-- 备注 --&gt;</span></span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView style=&quot;@style/FormLabel&quot; android:text=&quot;备注&quot; /&gt;</span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;EditText
+                android:id=&quot;@+id/etNote&quot;
+                style=&quot;@style/FormInput&quot;
+                android:gravity=&quot;top&quot;
+                android:hint=&quot;如：连续签到每天最多7积分&quot;
+                android:lines=&quot;3&quot; /&gt;</span>
+
+            <span <span class="a">class</span>=<span class="v">"c"</span>>&lt;!-- 删除按钮 --&gt;</span></span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView
+                android:id=&quot;@+id/btnDelete&quot;
+                android:layout_width=&quot;match_parent&quot;
+                android:layout_height=&quot;wrap_content&quot;
+                android:layout_marginTop=&quot;20dp&quot;
+                android:background=&quot;@drawable/bg_btn_danger&quot;
+                android:gravity=&quot;center&quot;
+                android:padding=&quot;12dp&quot;
+                android:text=&quot;删除任务&quot;
+                android:textColor=&quot;@color/white&quot;
+                android:textSize=&quot;15sp&quot;
+                android:textStyle=&quot;bold&quot;
+                android:visibility=&quot;gone&quot; /&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/LinearLayout&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/ScrollView&gt;</span>
+
+    <span <span class="a">class</span>=<span class="v">"c"</span>>&lt;!-- 底部保存栏 --&gt;</span></span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;LinearLayout
+        android:layout_width=&quot;match_parent&quot;
+        android:layout_height=&quot;wrap_content&quot;
+        android:background=&quot;@color/card&quot;
+        android:orientation=&quot;vertical&quot;
+        android:paddingStart=&quot;16dp&quot;
+        android:paddingEnd=&quot;16dp&quot;
+        android:paddingTop=&quot;10dp&quot;
+        android:paddingBottom=&quot;10dp&quot;&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView
+            android:id=&quot;@+id/btnSave&quot;
+            android:layout_width=&quot;match_parent&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:background=&quot;@drawable/bg_btn_todo&quot;
+            android:gravity=&quot;center&quot;
+            android:padding=&quot;14dp&quot;
+            android:text=&quot;保存&quot;
+            android:textColor=&quot;@color/white&quot;
+            android:textSize=&quot;16sp&quot;
+            android:textStyle=&quot;bold&quot; /&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/LinearLayout&gt;</span>
+<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/LinearLayout&gt;</span>
+</code></pre></section><section><h2>app/src/main/res/layout/activity_settings.xml</h2><pre><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;</span>
+<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;LinearLayout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;
+    android:layout_width=&quot;match_parent&quot;
+    android:layout_height=&quot;match_parent&quot;
+    android:background=&quot;@color/page_bg&quot;
+    android:orientation=&quot;vertical&quot;&gt;</span>
+
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;LinearLayout
+        android:layout_width=&quot;match_parent&quot;
+        android:layout_height=&quot;56dp&quot;
+        android:gravity=&quot;center_vertical&quot;
+        android:orientation=&quot;horizontal&quot;
+        android:paddingStart=&quot;12dp&quot;
+        android:paddingEnd=&quot;12dp&quot;&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView
+            android:id=&quot;@+id/btnBack&quot;
+            android:layout_width=&quot;40dp&quot;
+            android:layout_height=&quot;40dp&quot;
+            android:gravity=&quot;center&quot;
+            android:text=&quot;‹&quot;
+            android:textSize=&quot;28sp&quot;
+            android:textColor=&quot;#374151&quot; /&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView
+            android:layout_width=&quot;0dp&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:layout_weight=&quot;1&quot;
+            android:gravity=&quot;center&quot;
+            android:text=&quot;设置&quot;
+            android:textSize=&quot;18sp&quot;
+            android:textStyle=&quot;bold&quot;
+            android:textColor=&quot;@color/ink&quot; /&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;View android:layout_width=&quot;40dp&quot; android:layout_height=&quot;40dp&quot; /&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/LinearLayout&gt;</span>
+
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;ScrollView
+        android:layout_width=&quot;match_parent&quot;
+        android:layout_height=&quot;match_parent&quot;&gt;</span>
+
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;LinearLayout
+            android:layout_width=&quot;match_parent&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:orientation=&quot;vertical&quot;
+            android:paddingBottom=&quot;30dp&quot;&gt;</span>
+
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView style=&quot;@style/FormLabel&quot; android:layout_marginStart=&quot;16dp&quot; android:text=&quot;任务管理&quot; /&gt;</span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;LinearLayout android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot;
+                android:layout_marginStart=&quot;16dp&quot; android:layout_marginEnd=&quot;16dp&quot;
+                android:background=&quot;@drawable/bg_card&quot; android:orientation=&quot;vertical&quot;&gt;</span>
+                <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;LinearLayout style=&quot;@style/SettingRow&quot;&gt;</span>
+                    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot;
+                        android:layout_weight=&quot;1&quot; android:text=&quot;全部任务&quot; android:textSize=&quot;15sp&quot; android:textColor=&quot;@color/ink&quot; /&gt;</span>
+                    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView android:id=&quot;@+id/tvTotal&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot;
+                        android:text=&quot;0&quot; android:textSize=&quot;14sp&quot; android:textColor=&quot;@color/gray_text&quot; /&gt;</span>
+                <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/LinearLayout&gt;</span>
+                <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;LinearLayout android:id=&quot;@+id/rowReset&quot; style=&quot;@style/SettingRow&quot;&gt;</span>
+                    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot;
+                        android:layout_weight=&quot;1&quot; android:text=&quot;♻️ 重置今日打卡&quot; android:textSize=&quot;15sp&quot; android:textColor=&quot;@color/ink&quot; /&gt;</span>
+                    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot;
+                        android:text=&quot;›&quot; android:textSize=&quot;18sp&quot; android:textColor=&quot;@color/gray_text&quot; /&gt;</span>
+                <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/LinearLayout&gt;</span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/LinearLayout&gt;</span>
+
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView style=&quot;@style/FormLabel&quot; android:layout_marginStart=&quot;16dp&quot; android:layout_marginTop=&quot;16dp&quot; android:text=&quot;数据&quot; /&gt;</span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;LinearLayout android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot;
+                android:layout_marginStart=&quot;16dp&quot; android:layout_marginEnd=&quot;16dp&quot;
+                android:background=&quot;@drawable/bg_card&quot; android:orientation=&quot;vertical&quot;&gt;</span>
+                <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;LinearLayout android:id=&quot;@+id/rowExport&quot; style=&quot;@style/SettingRow&quot;&gt;</span>
+                    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot;
+                        android:layout_weight=&quot;1&quot; android:text=&quot;⬆️ 导出配置 (JSON)&quot; android:textSize=&quot;15sp&quot; android:textColor=&quot;@color/ink&quot; /&gt;</span>
+                    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot;
+                        android:text=&quot;›&quot; android:textSize=&quot;18sp&quot; android:textColor=&quot;@color/gray_text&quot; /&gt;</span>
+                <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/LinearLayout&gt;</span>
+                <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;LinearLayout android:id=&quot;@+id/rowImport&quot; style=&quot;@style/SettingRow&quot;&gt;</span>
+                    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot;
+                        android:layout_weight=&quot;1&quot; android:text=&quot;⬇️ 导入配置&quot; android:textSize=&quot;15sp&quot; android:textColor=&quot;@color/ink&quot; /&gt;</span>
+                    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot;
+                        android:text=&quot;›&quot; android:textSize=&quot;18sp&quot; android:textColor=&quot;@color/gray_text&quot; /&gt;</span>
+                <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/LinearLayout&gt;</span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/LinearLayout&gt;</span>
+
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView style=&quot;@style/FormLabel&quot; android:layout_marginStart=&quot;16dp&quot; android:layout_marginTop=&quot;16dp&quot; android:text=&quot;关于&quot; /&gt;</span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;LinearLayout android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot;
+                android:layout_marginStart=&quot;16dp&quot; android:layout_marginEnd=&quot;16dp&quot;
+                android:background=&quot;@drawable/bg_card&quot; android:orientation=&quot;vertical&quot;&gt;</span>
+                <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;LinearLayout style=&quot;@style/SettingRow&quot;&gt;</span>
+                    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot;
+                        android:layout_weight=&quot;1&quot; android:text=&quot;提示&quot; android:textSize=&quot;15sp&quot; android:textColor=&quot;@color/ink&quot; /&gt;</span>
+                    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot;
+                        android:text=&quot;数据存本地&quot; android:textSize=&quot;14sp&quot; android:textColor=&quot;@color/gray_text&quot; /&gt;</span>
+                <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/LinearLayout&gt;</span>
+                <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;LinearLayout style=&quot;@style/SettingRow&quot;&gt;</span>
+                    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot;
+                        android:layout_weight=&quot;1&quot; android:text=&quot;版本&quot; android:textSize=&quot;15sp&quot; android:textColor=&quot;@color/ink&quot; /&gt;</span>
+                    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;TextView android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot;
+                        android:text=&quot;1.0&quot; android:textSize=&quot;14sp&quot; android:textColor=&quot;@color/gray_text&quot; /&gt;</span>
+                <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/LinearLayout&gt;</span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/LinearLayout&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/LinearLayout&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/ScrollView&gt;</span>
+<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/LinearLayout&gt;</span>
+</code></pre></section><section><h2>app/src/main/res/values/colors.xml</h2><pre><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;</span>
+<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;resources&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;color name=&quot;brand_red&quot;&gt;</span>#F44336<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/color&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;color name=&quot;brand_green&quot;&gt;</span>#4CAF50<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/color&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;color name=&quot;brand_blue&quot;&gt;</span>#3B82F6<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/color&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;color name=&quot;brand_blue_dark&quot;&gt;</span>#5B8DFF<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/color&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;color name=&quot;brand_orange&quot;&gt;</span>#FF6A3C<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/color&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;color name=&quot;ink&quot;&gt;</span>#1f2937<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/color&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;color name=&quot;gray_text&quot;&gt;</span>#9ca3af<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/color&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;color name=&quot;line&quot;&gt;</span>#eceef1<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/color&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;color name=&quot;page_bg&quot;&gt;</span>#f4f6f9<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/color&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;color name=&quot;card&quot;&gt;</span>#ffffff<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/color&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;color name=&quot;chip_gray&quot;&gt;</span>#F2F3F5<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/color&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;color name=&quot;chip_gray_text&quot;&gt;</span>#4B5563<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/color&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;color name=&quot;seg_text&quot;&gt;</span>#5b6472<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/color&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;color name=&quot;white&quot;&gt;</span>#FFFFFF<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/color&gt;</span>
+<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/resources&gt;</span>
+</code></pre></section><section><h2>app/src/main/res/values/themes.xml</h2><pre><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;</span>
+<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;resources&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;style name=&quot;Theme.Checkin&quot; parent=&quot;Theme.MaterialComponents.DayNight.NoActionBar&quot;&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;item name=&quot;colorPrimary&quot;&gt;</span>@color/brand_red<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/item&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;item name=&quot;colorPrimaryVariant&quot;&gt;</span>#D32F2F<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/item&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;item name=&quot;colorOnPrimary&quot;&gt;</span>@color/white<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/item&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;item name=&quot;colorSecondary&quot;&gt;</span>@color/brand_blue<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/item&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;item name=&quot;colorOnSecondary&quot;&gt;</span>@color/white<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/item&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;item name=&quot;android:statusBarColor&quot;&gt;</span>@color/brand_red<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/item&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;item name=&quot;android:windowBackground&quot;&gt;</span>@color/page_bg<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/item&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;item name=&quot;android:fontFamily&quot;&gt;</span>sans<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/item&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/style&gt;</span>
+<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/resources&gt;</span>
+</code></pre></section><section><h2>app/src/main/res/values/styles.xml</h2><pre><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;</span>
+<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;resources&gt;</span>
+
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;style name=&quot;FormLabel&quot;&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;item name=&quot;android:layout_width&quot;&gt;</span>match_parent<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/item&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;item name=&quot;android:layout_height&quot;&gt;</span>wrap_content<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/item&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;item name=&quot;android:layout_marginTop&quot;&gt;</span>14dp<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/item&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;item name=&quot;android:layout_marginBottom&quot;&gt;</span>6dp<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/item&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;item name=&quot;android:textColor&quot;&gt;</span>#6b7280<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/item&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;item name=&quot;android:textSize&quot;&gt;</span>13sp<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/item&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;item name=&quot;android:textStyle&quot;&gt;</span>bold<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/item&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/style&gt;</span>
+
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;style name=&quot;FormInput&quot;&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;item name=&quot;android:layout_width&quot;&gt;</span>match_parent<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/item&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;item name=&quot;android:layout_height&quot;&gt;</span>wrap_content<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/item&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;item name=&quot;android:background&quot;&gt;</span>@drawable/bg_input<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/item&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;item name=&quot;android:padding&quot;&gt;</span>12dp<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/item&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;item name=&quot;android:textColor&quot;&gt;</span>@color/ink<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/item&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;item name=&quot;android:textSize&quot;&gt;</span>15sp<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/item&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;item name=&quot;android:minHeight&quot;&gt;</span>44dp<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/item&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/style&gt;</span>
+
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;style name=&quot;RadioDot&quot;&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;item name=&quot;android:layout_width&quot;&gt;</span>18dp<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/item&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;item name=&quot;android:layout_height&quot;&gt;</span>18dp<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/item&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;item name=&quot;android:background&quot;&gt;</span>@drawable/bg_radio<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/item&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/style&gt;</span>
+
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;style name=&quot;SettingRow&quot;&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;item name=&quot;android:layout_width&quot;&gt;</span>match_parent<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/item&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;item name=&quot;android:layout_height&quot;&gt;</span>wrap_content<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/item&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;item name=&quot;android:orientation&quot;&gt;</span>horizontal<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/item&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;item name=&quot;android:gravity&quot;&gt;</span>center_vertical<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/item&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;item name=&quot;android:padding&quot;&gt;</span>15dp<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/item&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/style&gt;</span>
+<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/resources&gt;</span>
+</code></pre></section><section><h2>app/src/main/res/values/strings.xml</h2><pre><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;</span>
+<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;resources&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;string name=&quot;app_name&quot;&gt;</span>签到提醒<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/string&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;string name=&quot;empty_today&quot;&gt;</span>还没有任务，点右上角 ＋ 添加<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/string&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;string name=&quot;add_task&quot;&gt;</span>新增任务<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/string&gt;</span>
+<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/resources&gt;</span>
+</code></pre></section><section><h2>app/src/main/res/drawable/bg_progress.xml</h2><pre><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;</span>
+<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;shape xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; android:shape=&quot;rectangle&quot;&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;gradient android:startColor=&quot;#7DB4FF&quot; android:endColor=&quot;#5B8DFF&quot; android:angle=&quot;315&quot; /&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;corners android:radius=&quot;18dp&quot; /&gt;</span>
+<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/shape&gt;</span>
+</code></pre></section><section><h2>app/src/main/res/drawable/bg_day_chip.xml</h2><pre><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;</span>
+<span <span class="a">class</span>=<span class="v">"c"</span>>&lt;!-- 星期胶囊 / 日期格子：未选中=浅灰 #F2F3F5 + 深灰字；选中=实心橙 #FF6A3C + 白字 --&gt;</span></span>
+<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;selector xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;item android:state_selected=&quot;true&quot;&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;shape android:shape=&quot;rectangle&quot;&gt;</span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;solid android:color=&quot;@color/brand_orange&quot; /&gt;</span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;corners android:radius=&quot;10dp&quot; /&gt;</span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;stroke android:width=&quot;1.5dp&quot; android:color=&quot;@color/brand_orange&quot; /&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/shape&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/item&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;item&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;shape android:shape=&quot;rectangle&quot;&gt;</span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;solid android:color=&quot;@color/chip_gray&quot; /&gt;</span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;corners android:radius=&quot;10dp&quot; /&gt;</span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;stroke android:width=&quot;1.5dp&quot; android:color=&quot;@android:color/transparent&quot; /&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/shape&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/item&gt;</span>
+<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/selector&gt;</span>
+</code></pre></section><section><h2>app/src/main/res/drawable/bg_day_chip_today.xml</h2><pre><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;</span>
+<span <span class="a">class</span>=<span class="v">"c"</span>>&lt;!-- 今天那一格：主色描边 + 底部小圆点（用 layer-list 叠加描边与圆点） --&gt;</span></span>
+<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;layer-list xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"c"</span>>&lt;!-- 背景边框 --&gt;</span></span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;item&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;shape android:shape=&quot;rectangle&quot;&gt;</span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;solid android:color=&quot;@color/chip_gray&quot; /&gt;</span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;corners android:radius=&quot;10dp&quot; /&gt;</span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;stroke android:width=&quot;2dp&quot; android:color=&quot;@color/brand_orange&quot; /&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/shape&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/item&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"c"</span>>&lt;!-- 底部小圆点 --&gt;</span></span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;item android:bottom=&quot;5dp&quot; android:left=&quot;0dp&quot; android:right=&quot;0dp&quot;&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;shape android:shape=&quot;oval&quot;&gt;</span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;size android:width=&quot;5dp&quot; android:height=&quot;5dp&quot; /&gt;</span>
+            <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;solid android:color=&quot;@color/brand_orange&quot; /&gt;</span>
+        <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/shape&gt;</span>
+    <span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/item&gt;</span>
+<span <span class="a">class</span>=<span class="v">"t"</span>>&lt;/layer-list&gt;</span>
+</code></pre></section></div></body></html>

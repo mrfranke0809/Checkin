@@ -1,6 +1,7 @@
 package com.checkin.app.util
 
 import com.checkin.app.model.CheckinTask
+import com.checkin.app.model.Frequency
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -24,9 +25,9 @@ object ScheduleUtil {
     fun dayOfMonth(): Int = Calendar.getInstance().get(Calendar.DAY_OF_MONTH)
 
     fun shouldShowToday(task: CheckinTask): Boolean = when (task.frequency) {
-        com.checkin.app.model.Frequency.DAILY -> true
-        com.checkin.app.model.Frequency.WEEKLY -> task.weekdays.contains(dayOfWeek())
-        com.checkin.app.model.Frequency.MONTHLY -> task.monthDays.contains(dayOfMonth())
+        Frequency.DAILY -> true
+        Frequency.WEEKLY -> task.weekdays.contains(dayOfWeek())
+        Frequency.MONTHLY -> task.monthDays.contains(dayOfMonth())
     }
 
     fun isDoneThisMonth(task: CheckinTask): Boolean {
@@ -36,5 +37,15 @@ object ScheduleUtil {
 
     fun markDone(task: CheckinTask) {
         task.doneDates.add(today())
+    }
+
+    fun undoDone(task: CheckinTask) {
+        task.doneDates.remove(today())
+    }
+
+    /** 今日日期文案：今日 12/18 */
+    fun todayLabel(): String {
+        val cal = Calendar.getInstance()
+        return String.format(Locale.US, "%d/%d", cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH))
     }
 }
