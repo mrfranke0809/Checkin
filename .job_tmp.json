@@ -1,0 +1,121 @@
+{
+  "total_count": 1,
+  "jobs": [
+    {
+      "id": 154497199244,
+      "run_id": 50108025119,
+      "workflow_name": "Build APK",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/mrfranke0809/Checkin/actions/runs/50108025119",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWXXwRc8AAAAj-MAsjA",
+      "head_sha": "fc578c3093adabe9bf91f40c67a984f5ae669beb",
+      "url": "https://api.github.com/repos/mrfranke0809/Checkin/actions/jobs/154497199244",
+      "html_url": "https://github.com/mrfranke0809/Checkin/actions/runs/50108025119/job/154497199244",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-17T17:00:05Z",
+      "started_at": "2026-12-17T17:00:11Z",
+      "completed_at": "2026-12-17T17:01:38Z",
+      "name": "build",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-17T17:00:11Z",
+          "completed_at": "2026-12-17T17:00:14Z"
+        },
+        {
+          "name": "Checkout",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-17T17:00:14Z",
+          "completed_at": "2026-12-17T17:00:14Z"
+        },
+        {
+          "name": "Set up JDK 17",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-17T17:00:14Z",
+          "completed_at": "2026-12-17T17:00:16Z"
+        },
+        {
+          "name": "Setup Gradle 8.2",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-17T17:00:16Z",
+          "completed_at": "2026-12-17T17:00:27Z"
+        },
+        {
+          "name": "Generate Gradle wrapper",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-17T17:00:27Z",
+          "completed_at": "2026-12-17T17:01:05Z"
+        },
+        {
+          "name": "Build debug APK",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 6,
+          "started_at": "2026-12-17T17:01:05Z",
+          "completed_at": "2026-12-17T17:01:35Z"
+        },
+        {
+          "name": "Upload APK",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 7,
+          "started_at": "2026-12-17T17:01:35Z",
+          "completed_at": "2026-12-17T17:01:35Z"
+        },
+        {
+          "name": "Post Setup Gradle 8.2",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-17T17:01:35Z",
+          "completed_at": "2026-12-17T17:01:35Z"
+        },
+        {
+          "name": "Post Set up JDK 17",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-17T17:01:35Z",
+          "completed_at": "2026-12-17T17:01:35Z"
+        },
+        {
+          "name": "Post Checkout",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-17T17:01:35Z",
+          "completed_at": "2026-12-17T17:01:36Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-17T17:01:36Z",
+          "completed_at": "2026-12-17T17:01:36Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/mrfranke0809/Checkin/check-runs/154497199244",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000033,
+      "runner_name": "GitHub Actions 1000000033",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ]
+}

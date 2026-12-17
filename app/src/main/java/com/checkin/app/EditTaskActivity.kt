@@ -164,7 +164,7 @@ class EditTaskActivity : AppCompatActivity() {
             setTextColor(if (selected) Color.WHITE else resources.getColor(R.color.seg_text))
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { marginEnd = 8; marginTop = 2; marginBottom = 2 }
+            ).apply { marginEnd = 8; topMargin = 2; bottomMargin = 2 }
         }
     }
 

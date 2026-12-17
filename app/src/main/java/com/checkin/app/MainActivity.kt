@@ -16,7 +16,7 @@ import com.checkin.app.ui.RingProgressView
 import com.checkin.app.ui.Row
 import com.checkin.app.ui.TaskAdapter
 import com.checkin.app.util.AppLauncher
-import com.checkin.app.util.IconRender
+import com.checkin.app.ui.IconRender
 import com.checkin.app.util.ScheduleUtil
 import com.google.android.material.bottomsheet.BottomSheetDialog
 
