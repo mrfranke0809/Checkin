@@ -20,8 +20,8 @@ class TimePickerSheet(
         val initialHour = parts.getOrNull(0)?.toIntOrNull()?.coerceIn(0, 23) ?: 9
         val initialMinute = parts.getOrNull(1)?.toIntOrNull()?.coerceIn(0, 59) ?: 0
 
-        val npHour = findViewById<NumberPicker>(R.id.npHour)
-        val npMinute = findViewById<NumberPicker>(R.id.npMinute)
+        val npHour = findViewById<NumberPicker>(R.id.npHour)!!
+        val npMinute = findViewById<NumberPicker>(R.id.npMinute)!!
 
         npHour.minValue = 0
         npHour.maxValue = 23
@@ -30,7 +30,7 @@ class TimePickerSheet(
         npMinute.maxValue = 59
         npMinute.value = initialMinute
 
-        findViewById<MaterialButton>(R.id.btnTimeConfirm).setOnClickListener {
+        findViewById<MaterialButton>(R.id.btnTimeConfirm)!!.setOnClickListener {
             val value = String.format(Locale.US, "%02d:%02d", npHour.value, npMinute.value)
             onPicked(value)
             dismiss()
